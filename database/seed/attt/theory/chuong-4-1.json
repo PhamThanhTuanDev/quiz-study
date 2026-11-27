@@ -10,6 +10,30 @@
   "text": "Kiến trúc AAA và khái niệm xác thực"
  },
  {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "Authentication",
+    "note": "Bạn là ai?",
+    "tone": "info",
+    "icon": "🪪"
+   },
+   {
+    "label": "Authorization",
+    "note": "Bạn được làm gì?",
+    "tone": "warning",
+    "icon": "🔑"
+   },
+   {
+    "label": "Accounting",
+    "note": "Bạn đã làm gì?",
+    "tone": "success",
+    "icon": "📒"
+   }
+  ],
+  "caption": "AAA: xác thực trước, rồi mới phân quyền, mọi hành động được ghi lại"
+ },
+ {
   "type": "paragraph",
   "text": "AAA là khung kiến trúc để cấu hình ba chức năng nền tảng. Xác thực (Authentication) là việc kiểm chứng thông tin định danh (credential) như Username/User ID và mật khẩu để xác minh danh tính của bạn."
  },
@@ -43,6 +67,30 @@
   "text": "Ba yếu tố xác thực (Authentication Factors)"
  },
  {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "Something you know",
+    "text": "Điều bạn **biết**: mật khẩu, PIN, câu hỏi bí mật.",
+    "icon": "🧠",
+    "tone": "info"
+   },
+   {
+    "title": "Something you have",
+    "text": "Vật bạn **có**: thẻ, token, điện thoại nhận OTP.",
+    "icon": "📱",
+    "tone": "warning"
+   },
+   {
+    "title": "Something you are",
+    "text": "Điều bạn **là**: vân tay, khuôn mặt, mống mắt.",
+    "icon": "🖐️",
+    "tone": "success"
+   }
+  ],
+  "caption": "MFA = kết hợp từ **2 loại khác nhau** trở lên (mật khẩu + câu hỏi bí mật vẫn chỉ là 1 loại)"
+ },
+ {
   "type": "paragraph",
   "text": "Các yếu tố xác thực xác định những yếu tố khác nhau mà hệ thống dùng để xác minh danh tính trước khi cấp quyền truy cập:"
  },
@@ -74,6 +122,23 @@
  {
   "type": "heading",
   "text": "Mục tiêu của xác thực"
+ },
+ {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "False positive – nhận nhầm",
+    "text": "Credential **sai** (hoặc người khác) mà vẫn được vào.\nVí dụ: kẻ tấn công đoán đúng mật khẩu của Alice.\n→ Lỗi **bảo mật**.",
+    "icon": "🚨",
+    "tone": "danger"
+   },
+   {
+    "title": "False negative – từ chối nhầm",
+    "text": "Chủ tài khoản thật bị từ chối.\nVí dụ: vân tay ướt nên không nhận.\n→ Ảnh hưởng **tính sẵn sàng**.",
+    "icon": "🙅",
+    "tone": "warning"
+   }
+  ]
  },
  {
   "type": "table",

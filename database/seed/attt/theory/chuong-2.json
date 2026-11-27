@@ -122,6 +122,44 @@
   "text": "**Bố cục bộ nhớ chương trình (Program Memory Layout)**"
  },
  {
+  "type": "layers",
+  "top": "Địa chỉ cao",
+  "bottom": "Địa chỉ thấp",
+  "items": [
+   {
+    "label": "Stack",
+    "note": "biến cục bộ, địa chỉ trả về · lớn dần xuống ↓",
+    "tone": "info"
+   },
+   {
+    "label": "…  vùng trống  …",
+    "note": "stack và heap lớn dần về phía nhau",
+    "tone": "neutral"
+   },
+   {
+    "label": "Heap",
+    "note": "cấp phát động (malloc) · lớn dần lên ↑",
+    "tone": "success"
+   },
+   {
+    "label": "BSS",
+    "note": "static / global chưa khởi tạo",
+    "tone": "neutral"
+   },
+   {
+    "label": "Data",
+    "note": "static / global đã khởi tạo",
+    "tone": "neutral"
+   },
+   {
+    "label": "Text",
+    "note": "mã lệnh của chương trình · chỉ đọc",
+    "tone": "warning"
+   }
+  ],
+  "caption": "Bố cục bộ nhớ của một chương trình C"
+ },
+ {
   "type": "table",
   "headers": [
    "Vùng bộ nhớ",
@@ -171,6 +209,34 @@
  {
   "type": "paragraph",
   "text": "Hai thanh ghi then chốt: Stack Pointer (esp) trỏ tới đỉnh hiện tại của stack và di chuyển động khi push/pop; Frame Pointer (ebp) trỏ tới một địa chỉ cố định trong khung, dùng làm mốc tham chiếu tới các tham số và biến cục bộ."
+ },
+ {
+  "type": "layers",
+  "top": "Địa chỉ cao",
+  "bottom": "Địa chỉ thấp",
+  "items": [
+   {
+    "label": "Arguments",
+    "note": "tham số str của foo()",
+    "tone": "neutral"
+   },
+   {
+    "label": "Return address",
+    "note": "⚠ bị ghi đè → chương trình nhảy tới nơi kẻ tấn công chọn",
+    "tone": "danger"
+   },
+   {
+    "label": "Previous frame pointer (ebp)",
+    "note": "bị ghi đè tiếp",
+    "tone": "warning"
+   },
+   {
+    "label": "buffer[11] … buffer[0]",
+    "note": "strcpy chép từ buffer[0] đi lên ↑",
+    "tone": "info"
+   }
+  ],
+  "caption": "Stack frame của `foo(char *str)` có `char buffer[12]`: chuỗi dài hơn 12 byte tràn lên, đè ebp rồi đè **return address**"
  },
  {
   "type": "paragraph",

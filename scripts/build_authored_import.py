@@ -175,6 +175,10 @@ THEORY_FIELDS = {
     "table": {"headers", "rows"},
     "code": {"code", "caption", "language"},
     "note": {"text", "tone", "title"},
+    # Hình minh hoạ vẽ bằng CSS (D-063).
+    "flow": {"steps", "caption"},
+    "layers": {"items", "caption", "top", "bottom"},
+    "tiles": {"items", "caption"},
 }
 
 

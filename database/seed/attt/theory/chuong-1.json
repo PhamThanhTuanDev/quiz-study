@@ -14,6 +14,30 @@
   "text": "An toàn máy tính (Computer Security) là tập hợp các biện pháp và cơ chế kiểm soát nhằm bảo đảm ba thuộc tính cốt lõi – gọi là bộ ba CIA (CIA Triad) – đối với tài sản của hệ thống thông tin, bao gồm phần cứng, phần mềm, firmware và thông tin đang được xử lý, lưu trữ, truyền tải."
  },
  {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "Confidentiality – Bí mật",
+    "text": "Chỉ người được phép mới **đọc** được thông tin.\nVí dụ: không ai nhìn trộm số dư tài khoản.",
+    "icon": "🔒",
+    "tone": "info"
+   },
+   {
+    "title": "Integrity – Toàn vẹn",
+    "text": "Thông tin không bị **sửa / xoá** trái phép.\nVí dụ: không ai sửa được số tiền chuyển.",
+    "icon": "✅",
+    "tone": "success"
+   },
+   {
+    "title": "Availability – Sẵn sàng",
+    "text": "Hệ thống **dùng được khi cần**, kịp thời và tin cậy.\nVí dụ: ATM, app ngân hàng luôn hoạt động.",
+    "icon": "⚡",
+    "tone": "warning"
+   }
+  ],
+  "caption": "Bộ ba CIA: ba thuộc tính cốt lõi mọi biện pháp an toàn đều nhắm tới"
+ },
+ {
   "type": "table",
   "headers": [
    "Thuộc tính",
@@ -134,6 +158,34 @@
   ]
  },
  {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "Threat agent",
+    "note": "kẻ tấn công, mã độc…",
+    "tone": "danger",
+    "icon": "🕵️"
+   },
+   {
+    "label": "Exploit",
+    "note": "cách khai thác",
+    "tone": "warning"
+   },
+   {
+    "label": "Vulnerability",
+    "note": "điểm yếu của hệ thống",
+    "tone": "warning"
+   },
+   {
+    "label": "Asset bị hại",
+    "note": "dữ liệu, máy chủ…",
+    "tone": "info",
+    "icon": "💾"
+   }
+  ],
+  "caption": "Một cuộc tấn công đi qua chuỗi này; **rủi ro** = khả năng chuỗi xảy ra × mức thiệt hại. **Control** (biện pháp) chặn ở một mắt xích."
+ },
+ {
   "type": "paragraph",
   "text": "Một số thuật ngữ bổ sung về chính sách và mô hình: Security Blueprint (bản thiết kế an ninh – kế hoạch triển khai các biện pháp mới), Security Model (mô hình an ninh – tập hợp các quy tắc cụ thể hiện thực hóa chính sách), Security Posture/Profile (trạng thái an ninh – nhãn tổng quát cho toàn bộ chính sách, quy trình, công nghệ và chương trình an ninh hiện có)."
  },
@@ -192,6 +244,23 @@
  {
   "type": "heading",
   "text": "Phân loại tấn công: Thụ động và Chủ động"
+ },
+ {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "Tấn công thụ động",
+    "text": "Chỉ **nghe / quan sát**, không sửa dữ liệu: nghe lén nội dung, phân tích lưu lượng.\n→ Khó phát hiện, nên trọng tâm là **phòng ngừa** (mã hoá).",
+    "icon": "👂",
+    "tone": "info"
+   },
+   {
+    "title": "Tấn công chủ động",
+    "text": "**Sửa / giả / chặn** dữ liệu: giả mạo, phát lại, sửa thông điệp, DoS.\n→ Khó ngăn tuyệt đối, nên trọng tâm là **phát hiện và khôi phục**.",
+    "icon": "⚔️",
+    "tone": "danger"
+   }
+  ]
  },
  {
   "type": "table",
@@ -315,6 +384,36 @@
  {
   "type": "heading",
   "text": "Chiến lược an toàn máy tính"
+ },
+ {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "Phòng ngừa",
+    "note": "Prevention",
+    "tone": "info",
+    "icon": "🛡️"
+   },
+   {
+    "label": "Phát hiện",
+    "note": "Detection",
+    "tone": "warning",
+    "icon": "🔍"
+   },
+   {
+    "label": "Phản ứng",
+    "note": "Response",
+    "tone": "danger",
+    "icon": "🚨"
+   },
+   {
+    "label": "Khôi phục",
+    "note": "Recovery",
+    "tone": "success",
+    "icon": "♻️"
+   }
+  ],
+  "caption": "Bốn hoạt động của người bảo vệ, theo thứ tự trước – trong – sau sự cố"
  },
  {
   "type": "paragraph",

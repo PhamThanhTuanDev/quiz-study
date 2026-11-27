@@ -10,6 +10,30 @@
   "text": "Khái niệm kiểm soát truy cập"
  },
  {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "Subject",
+    "note": "người dùng, tiến trình",
+    "tone": "info",
+    "icon": "👤"
+   },
+   {
+    "label": "Reference Monitor",
+    "note": "kiểm tra mọi yêu cầu theo chính sách",
+    "tone": "warning",
+    "icon": "🛂"
+   },
+   {
+    "label": "Object",
+    "note": "tệp, thư mục, tài nguyên",
+    "tone": "success",
+    "icon": "📁"
+   }
+  ],
+  "caption": "Mọi yêu cầu truy cập đều đi qua reference monitor (complete mediation): được thì cho, không thì từ chối"
+ },
+ {
   "type": "paragraph",
   "text": "Kiểm soát truy cập là tập hợp các cơ chế cho phép người quản lý hệ thống thực hiện ảnh hưởng chỉ đạo hoặc hạn chế đối với hành vi, việc sử dụng và nội dung của hệ thống. Nó cho phép quản lý quy định người dùng được làm gì, truy cập tài nguyên nào, và thực hiện thao tác gì. Mục tiêu là tối thiểu hóa rủi ro truy cập trái phép vào hệ thống vật lý và logic. Kiểm soát truy cập gồm hai thành phần chính: xác thực (authentication) và phân quyền (authorization)."
  },
@@ -208,6 +232,35 @@
  {
   "type": "heading",
   "text": "Các chính sách kiểm soát truy cập"
+ },
+ {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "DAC",
+    "text": "**Chủ sở hữu** tự quyết chia sẻ cho ai.\nVí dụ: quyền tệp Linux, chia sẻ Google Drive.",
+    "icon": "👤",
+    "tone": "info"
+   },
+   {
+    "title": "MAC",
+    "text": "**Hệ thống** quyết theo nhãn phân loại (Top Secret, Secret…).\nVí dụ: quân đội, tình báo.",
+    "icon": "🏛️",
+    "tone": "danger"
+   },
+   {
+    "title": "RBAC",
+    "text": "Quyền theo **vai trò** công việc.\nVí dụ: nhân viên HR, kế toán.",
+    "icon": "🧑‍💼",
+    "tone": "success"
+   },
+   {
+    "title": "ABAC",
+    "text": "Theo **thuộc tính** của người, tài nguyên và môi trường.\nVí dụ: chỉ trong giờ làm, từ mạng công ty.",
+    "icon": "🧩",
+    "tone": "warning"
+   }
+  ]
  },
  {
   "type": "paragraph",

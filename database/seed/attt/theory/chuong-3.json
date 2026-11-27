@@ -27,6 +27,30 @@
   "text": "Cơ sở tính toán tin cậy (Trusted Computing Base – TCB)"
  },
  {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "Tamper-proof",
+    "text": "Không bị can thiệp, sửa đổi.",
+    "icon": "🧱",
+    "tone": "info"
+   },
+   {
+    "title": "Complete mediation",
+    "text": "Mọi truy cập đều phải đi qua kiểm tra, không có đường vòng.",
+    "icon": "🚦",
+    "tone": "warning"
+   },
+   {
+    "title": "Correct",
+    "text": "Hoạt động đúng như thiết kế.",
+    "icon": "✅",
+    "tone": "success"
+   }
+  ],
+  "caption": "Ba yêu cầu của một Trusted Computing Base (TCB)"
+ },
+ {
   "type": "paragraph",
   "text": "Vì sao cần tin tưởng HĐH? Vì nó là một Trusted Computing Base (TCB). Một TCB cần đáp ứng ba yêu cầu: Tamper-proof (chống giả mạo/can thiệp), Complete mediation (trung gian hoàn toàn – kiểm soát mọi truy cập), và Correct (đúng đắn)."
  },
@@ -238,6 +262,36 @@
  {
   "type": "heading",
   "text": "Làm an toàn & Làm cứng hệ điều hành (OS Hardening)"
+ },
+ {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "Cài đặt & vá",
+    "note": "patch HĐH",
+    "tone": "info",
+    "icon": "1️⃣"
+   },
+   {
+    "label": "Làm cứng",
+    "note": "gỡ dịch vụ, ứng dụng thừa",
+    "tone": "warning",
+    "icon": "2️⃣"
+   },
+   {
+    "label": "Kiểm soát bổ sung",
+    "note": "antivirus, firewall, IDS",
+    "tone": "success",
+    "icon": "3️⃣"
+   },
+   {
+    "label": "Kiểm thử",
+    "note": "đáp ứng yêu cầu an ninh?",
+    "tone": "info",
+    "icon": "4️⃣"
+   }
+  ],
+  "caption": "Bốn bước làm an toàn một hệ điều hành"
  },
  {
   "type": "paragraph",

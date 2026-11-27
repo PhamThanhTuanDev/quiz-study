@@ -119,6 +119,32 @@
   "text": "`sha256sum -c` báo **OK** khi tệp khớp checksum đã lưu, **FAILED** khi tệp đã bị sửa: đó là bằng chứng tính toàn vẹn (Integrity) bị vi phạm. Băm không phải mã hoá, không khôi phục được nội dung."
  },
  {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "`sha256sum a.txt > a.txt.sha256`",
+    "note": "lưu checksum chuẩn",
+    "tone": "info"
+   },
+   {
+    "label": "Sửa tệp a.txt",
+    "note": "dù chỉ 1 ký tự",
+    "tone": "warning"
+   },
+   {
+    "label": "`sha256sum -c a.txt.sha256`",
+    "note": "tính lại và so",
+    "tone": "info"
+   },
+   {
+    "label": "FAILED",
+    "note": "tệp đã bị sửa → mất toàn vẹn",
+    "tone": "danger"
+   }
+  ],
+  "caption": "Kiểm tra tính toàn vẹn bằng hàm băm"
+ },
+ {
   "type": "heading",
   "text": "Lab 2 – Buffer overflow: cờ biên dịch và cơ chế bảo vệ"
  },
@@ -250,6 +276,34 @@
   ]
  },
  {
+  "type": "flow",
+  "steps": [
+   {
+    "label": "`msfconsole`"
+   },
+   {
+    "label": "`search ms08-067`"
+   },
+   {
+    "label": "`use <module>`"
+   },
+   {
+    "label": "`show options`"
+   },
+   {
+    "label": "`set RHOSTS` / `LHOST`",
+    "note": "máy đích / máy Kali",
+    "tone": "warning"
+   },
+   {
+    "label": "`run`",
+    "note": "chỉ trên VM được giao",
+    "tone": "danger"
+   }
+  ],
+  "caption": "Các lệnh Metasploit theo thứ tự dùng trong Lab 3"
+ },
+ {
   "type": "paragraph",
   "text": "Quy trình Metasploit trong đề lab (chỉ trên VM Host-only, khi giảng viên giao):"
  },
@@ -342,6 +396,30 @@
  {
   "type": "heading",
   "text": "Lab 4.2 – Nhóm, tài khoản và quyền thư mục"
+ },
+ {
+  "type": "tiles",
+  "items": [
+   {
+    "title": "Owner = 7",
+    "text": "r + w + x = 4 + 2 + 1\nChủ (joe) toàn quyền: vào, xem, tạo tệp.",
+    "icon": "👑",
+    "tone": "success"
+   },
+   {
+    "title": "Group = 0",
+    "text": "- - - = 0\nNhóm sở hữu không có quyền gì.",
+    "icon": "🚫",
+    "tone": "neutral"
+   },
+   {
+    "title": "Others = 5",
+    "text": "r + x = 4 + 1\nNgười khác (jenny) vào và xem được, **không tạo** tệp được.",
+    "icon": "👥",
+    "tone": "info"
+   }
+  ],
+  "caption": "`chmod 705 /home/joe` → `drwx---r-x`: ba chữ số lần lượt cho owner / group / others"
  },
  {
   "type": "code",
