@@ -1,0 +1,411 @@
+[
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Mục tiêu",
+  "text": "Đọc hiểu từng dòng lệnh trong Lab 1–4.2 trước khi chạy: lệnh làm gì, tuỳ chọn nào quan trọng, lệnh nào thay đổi hệ thống. Bảng tra cứu đầy đủ và thẻ ghi nhớ nằm ở mục **Tra cứu** của môn."
+ },
+ {
+  "type": "heading",
+  "text": "Quy tắc an toàn khi làm lab"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Tạo **snapshot** cho máy ảo trước mỗi bài; làm xong (nhất là sau lệnh giảm bảo vệ) thì hoàn nguyên snapshot.",
+   "Đặt Kali và Windows XP cùng mạng **Host-only**, không chọn Bridged; không đưa Windows XP ra Internet.",
+   "Chỉ quét / kiểm thử đúng **IP máy ảo được giao**; kết quả Vulscan chỉ là gợi ý tra cứu, không chứng minh có lỗ hổng.",
+   "Không chụp mật khẩu đang gõ, nội dung `/etc/shadow`, hash hay token; không gõ mật khẩu trực tiếp vào dòng lệnh (sẽ nằm trong `history`).",
+   "Lệnh có tác động lớn: `rm -r` (xoá cây thư mục), `chmod`/`chown` (đổi quyền, chủ), `sysctl` (đổi hành vi kernel), `shutdown`. Kiểm tra đúng máy, đúng đường dẫn trước khi chạy."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Cấu trúc một dòng lệnh"
+ },
+ {
+  "type": "paragraph",
+  "text": "Dạng chung: `lệnh -tuỳ_chọn đối_số`. Ví dụ `ls -la /home`: lệnh `ls` (liệt kê), tuỳ chọn `-l` (chi tiết) và `-a` (cả mục ẩn), đối số `/home` (thư mục cần liệt kê). Nhiều tuỳ chọn một chữ cái gộp được: `-l -a` = `-la`. Linux **phân biệt chữ hoa / thường**: `nmap -sV` khác `nmap -sv`."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Ký hiệu",
+   "Ý nghĩa",
+   "Ví dụ"
+  ],
+  "rows": [
+   [
+    "`|` (pipe)",
+    "Đưa đầu ra của lệnh trước làm đầu vào lệnh sau",
+    "`ps aux | grep nmap`"
+   ],
+   [
+    "`>`",
+    "Ghi đầu ra vào tệp, **ghi đè** nội dung cũ",
+    "`echo hello > a.txt`"
+   ],
+   [
+    "`>>`",
+    "Ghi **nối thêm** vào cuối tệp",
+    "`echo world >> a.txt`"
+   ],
+   [
+    "`&`",
+    "Chạy lệnh ở **nền**, trả lại dấu nhắc ngay",
+    "`python3 -m http.server 8080 &`"
+   ],
+   [
+    "`./`",
+    "Chạy chương trình trong thư mục hiện hành",
+    "`./hello`"
+   ],
+   [
+    "`sudo`",
+    "Chạy lệnh với quyền quản trị (chỉ khi cần)",
+    "`sudo nmap -O <IP>`"
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Lab 1 – Làm quen Kali Linux"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Việc cần làm",
+   "Lệnh"
+  ],
+  "rows": [
+   [
+    "Xem đang ở đâu, có gì",
+    "`pwd`, `ls -la`"
+   ],
+   [
+    "Di chuyển, tạo thư mục",
+    "`cd ..`, `cd ~`, `mkdir -p lab1/src`"
+   ],
+   [
+    "Biên dịch và chạy chương trình C",
+    "`gcc hello.c -o hello` rồi `./hello`"
+   ],
+   [
+    "Xem địa chỉ IP của Kali",
+    "`ip a`, `hostname -I`"
+   ],
+   [
+    "Xem cổng đang lắng nghe",
+    "`sudo netstat -tulnp`"
+   ],
+   [
+    "Quét cổng trên chính Kali",
+    "`nmap 127.0.0.1`, `nmap -p 8080 127.0.0.1`"
+   ],
+   [
+    "Mở web server thử ở nền, thử cổng rồi tắt",
+    "`python3 -m http.server 8080 &`, `nc -zv 127.0.0.1 8079-8081`, `kill %1`"
+   ],
+   [
+    "Kiểm tra toàn vẹn tệp",
+    "`sha256sum a.txt > a.txt.sha256`, sửa tệp, `sha256sum -c a.txt.sha256`"
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Mẹo nhớ",
+  "text": "`sha256sum -c` báo **OK** khi tệp khớp checksum đã lưu, **FAILED** khi tệp đã bị sửa: đó là bằng chứng tính toàn vẹn (Integrity) bị vi phạm. Băm không phải mã hoá, không khôi phục được nội dung."
+ },
+ {
+  "type": "heading",
+  "text": "Lab 2 – Buffer overflow: cờ biên dịch và cơ chế bảo vệ"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Lệnh / cờ",
+   "Tác dụng",
+   "Liên quan cơ chế"
+  ],
+  "rows": [
+   [
+    "`-fno-stack-protector`",
+    "Tắt stack canary (StackGuard)",
+    "Canary phát hiện ghi tràn trước khi hàm trả về"
+   ],
+   [
+    "`-z execstack`",
+    "Cho phép thực thi mã trên stack",
+    "Tắt NX/DEP"
+   ],
+   [
+    "`-z noexecstack`",
+    "Stack không thực thi được",
+    "Bật NX/DEP"
+   ],
+   [
+    "`-g`",
+    "Thêm thông tin gỡ lỗi cho GDB",
+    "Không phải cơ chế bảo vệ"
+   ],
+   [
+    "`-DBUF_SIZE=N`",
+    "Định nghĩa macro kích thước buffer khi biên dịch",
+    "Cấu hình của bài lab"
+   ],
+   [
+    "`sudo sysctl -w kernel.randomize_va_space=0`",
+    "Tắt ASLR toàn hệ thống (2 = bật đầy đủ)",
+    "ASLR làm khó đoán địa chỉ bộ nhớ"
+   ],
+   [
+    "`sudo chown root stack` + `sudo chmod 4755 stack`",
+    "Chủ là root và bật bit Set-UID",
+    "Chương trình chạy với quyền chủ sở hữu"
+   ],
+   [
+    "`sudo ln -sf /bin/zsh /bin/sh`",
+    "Đổi /bin/sh trỏ sang zsh",
+    "Thay đổi toàn hệ thống trong VM"
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "warning",
+  "title": "Lưu ý",
+  "text": "Các lệnh trên cố ý **làm yếu** bảo vệ để quan sát lỗi. Chỉ chạy trong VM có snapshot và hoàn nguyên ngay sau bài. ASLR, canary và NX/DEP chỉ giảm rủi ro; cách sửa gốc là kiểm tra độ dài dữ liệu (ví dụ dùng `strncpy`/`snprintf` thay `strcpy`/`sprintf`)."
+ },
+ {
+  "type": "heading",
+  "text": "Lab 3 – Nmap và Metasploit"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Tuỳ chọn Nmap",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "`-F`",
+    "Fast scan: quét nhanh nhóm cổng phổ biến"
+   ],
+   [
+    "`-sV`",
+    "Nhận diện **dịch vụ và phiên bản** trên cổng mở"
+   ],
+   [
+    "`-O`",
+    "Đoán **hệ điều hành** (thường cần `sudo`)"
+   ],
+   [
+    "`-A`",
+    "Tổ hợp nâng cao: -O, -sV, script, traceroute"
+   ],
+   [
+    "`-p 8080`",
+    "Chỉ quét cổng được chỉ định"
+   ],
+   [
+    "`-v`",
+    "Verbose: hiện tiến độ, chi tiết"
+   ],
+   [
+    "`--iflist`",
+    "Liệt kê giao diện mạng và route, không quét"
+   ],
+   [
+    "`--script=<tên>`",
+    "Chạy script NSE, ví dụ vulscan"
+   ]
+  ]
+ },
+ {
+  "type": "code",
+  "code": "sudo nmap -F -sV -O <IP_Windows_XP>\nnmap --script=vulscan/vulscan.nse --script-args vulscandb=scipvuldb.csv -sV <IP_VM>",
+  "caption": "Kiểm kê máy XP trong lab (thay <IP…> bằng IP VM được giao)"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Trạng thái cổng",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "open",
+    "Có dịch vụ đang lắng nghe"
+   ],
+   [
+    "closed",
+    "Máy có phản hồi nhưng không có dịch vụ ở cổng đó"
+   ],
+   [
+    "filtered",
+    "Không đủ phản hồi để phân biệt (thường do firewall lọc)"
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Quy trình Metasploit trong đề lab (chỉ trên VM Host-only, khi giảng viên giao):"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "`msfconsole` – mở Metasploit Framework.",
+   "`search ms08-067` – tìm module theo mã lỗ hổng.",
+   "`use exploit/windows/smb/ms08_067_netapi` – chọn module.",
+   "`show options` – xem tham số cần đặt.",
+   "`set RHOSTS <IP_VM>` (máy đích), `set LHOST <IP_KALI>` (máy Kali).",
+   "`run` hoặc `exploit` – thực thi module."
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Ghi nhớ mã lỗ hổng",
+  "text": "**MS08-067**: SMB/NetAPI (Windows XP). **MS12-020**: RDP, từ chối dịch vụ. **MS17-010**: SMBv1 (EternalBlue). Phòng vệ: vá hệ thống, tắt dịch vụ không cần, hạn chế SMB/RDP, bật firewall, phân đoạn mạng."
+ },
+ {
+  "type": "heading",
+  "text": "Lab 4.1 – Chính sách mật khẩu Windows XP"
+ },
+ {
+  "type": "paragraph",
+  "text": "Thao tác bằng giao diện: Control Panel → Administrative Tools → **Local Security Policy** → Account Policies → Password Policy / Account Lockout Policy. Mở khoá tài khoản: Computer Management → Local Users and Groups → Users → bỏ chọn **Account is locked out**."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Password Policy (6 mục)",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "Enforce password history",
+    "Số mật khẩu mới phải dùng trước khi được dùng lại mật khẩu cũ"
+   ],
+   [
+    "Maximum password age",
+    "Số ngày mật khẩu còn hiệu lực"
+   ],
+   [
+    "Minimum password age",
+    "Số ngày tối thiểu trước khi được đổi tiếp"
+   ],
+   [
+    "Minimum password length",
+    "Số ký tự tối thiểu (lab đặt 9)"
+   ],
+   [
+    "Passwords must meet complexity requirements",
+    "Bắt buộc mật khẩu phức tạp: có ít nhất 3 trong 4 loại ký tự (hoa, thường, số, ký tự đặc biệt)"
+   ],
+   [
+    "Store passwords using reversible encryption",
+    "Lưu dạng giải ngược được – rủi ro cao, chỉ vì tương thích cũ"
+   ]
+  ]
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Account Lockout Policy (3 mục)",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "Account lockout threshold",
+    "Số lần đăng nhập sai trước khi khoá (lab đặt 3)"
+   ],
+   [
+    "Account lockout duration",
+    "Thời gian khoá; 0 = phải chờ Admin mở"
+   ],
+   [
+    "Reset account lockout counter after",
+    "Sau bao lâu bộ đếm lần sai về 0"
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Kết quả lab",
+  "text": "Độ dài tối thiểu 9: `password` (8 ký tự) bị từ chối, `password1` được chấp nhận. Bật complexity: `password1` không đạt (chỉ có 2 loại ký tự: thường và số), `Password1` đạt (thêm chữ hoa). Luôn ghi đúng thông báo thật của máy."
+ },
+ {
+  "type": "heading",
+  "text": "Lab 4.2 – Nhóm, tài khoản và quyền thư mục"
+ },
+ {
+  "type": "code",
+  "code": "sudo groupadd HR\nsudo adduser jenny\nsudo usermod -aG HR jenny\nid jenny\nsudo chmod o-x /home/joe\nsudo chmod 705 /home/joe\nls -ld /home/joe\nsu - jenny",
+  "caption": "Trình tự chính của Lab 4.2"
+ },
+ {
+  "type": "paragraph",
+  "text": "Quyền gồm 3 lớp **owner / group / others**, mỗi lớp là tổng **r = 4, w = 2, x = 1**. `chmod 705`: owner = 7 (rwx), group = 0 (---), others = 5 (r-x). Jenny thuộc others nên vào được và liệt kê được, nhưng **không tạo được tệp** (thiếu w). `chmod o-x` gỡ quyền x của others: Jenny bị **Permission denied** khi `cd /home/joe`."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Số",
+   "Quyền",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "0",
+    "---",
+    "Không quyền"
+   ],
+   [
+    "1",
+    "--x",
+    "Đi qua / thực thi"
+   ],
+   [
+    "2",
+    "-w-",
+    "Ghi"
+   ],
+   [
+    "3",
+    "-wx",
+    "Ghi, đi qua"
+   ],
+   [
+    "4",
+    "r--",
+    "Đọc"
+   ],
+   [
+    "5",
+    "r-x",
+    "Đọc, đi qua"
+   ],
+   [
+    "6",
+    "rw-",
+    "Đọc, ghi"
+   ],
+   [
+    "7",
+    "rwx",
+    "Toàn quyền"
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "warning",
+  "title": "Dễ nhầm",
+  "text": "`usermod -aG HR jenny`: **-a** (append) phải đi kèm **-G**; thiếu -a thì user bị xoá khỏi các nhóm phụ cũ. Với thư mục, **x** là quyền *đi qua* (cd vào), **r** chỉ cho xem tên các mục bên trong, **w** (kèm x) cho tạo / xoá / đổi tên tệp."
+ }
+]

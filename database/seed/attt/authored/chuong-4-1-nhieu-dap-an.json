@@ -1,0 +1,158 @@
+{
+ "$comment": "Câu chọn nhiều đáp án (D-059) Claude tự soạn từ slide và tài liệu bổ sung; loại câu nhieu-dap-an để đề thi thử có phần riêng.",
+ "chapter": 4,
+ "questions": [
+  {
+   "ref": "c41-m01",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ba chức năng của kiến trúc AAA là gì?",
+   "options": [
+    "Authentication",
+    "Authorization",
+    "Accounting",
+    "Availability"
+   ],
+   "answer": "ABC",
+   "reason": "AAA: Authentication (ai được vào), Authorization (được làm gì), Accounting (đã làm gì).",
+   "hint": "Ba câu hỏi: ai? được làm gì? đã làm gì?"
+  },
+  {
+   "ref": "c41-m02",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ví dụ nào thuộc yếu tố 'something you have'?",
+   "options": [
+    "Thẻ thông minh (smart card)",
+    "Token phần cứng",
+    "Điện thoại nhận mã OTP",
+    "Mã PIN",
+    "Vân tay"
+   ],
+   "answer": "ABC",
+   "reason": "Something you have là vật sở hữu: thẻ, token, điện thoại. PIN là something you know; vân tay là something you are.",
+   "hint": "Thứ có thể bị mất / bị lấy trộm khỏi túi bạn."
+  },
+  {
+   "ref": "c41-m03",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Mục tiêu của xác thực gồm những gì?",
+   "options": [
+    "Availability: credential đúng thì được vào",
+    "No false positive: credential sai không được chấp nhận",
+    "No false negative: credential đúng không bị từ chối",
+    "Không cần ghi nhật ký đăng nhập"
+   ],
+   "answer": "ABC",
+   "reason": "Ba mục tiêu: sẵn sàng, không chấp nhận nhầm (false positive), không từ chối nhầm (false negative).",
+   "hint": "Hai loại nhầm lẫn cần tránh: nhận nhầm và từ chối nhầm."
+  },
+  {
+   "ref": "c41-m04",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Kiểu nào là tấn công vào mật khẩu theo slide?",
+   "options": [
+    "Offline dictionary attack",
+    "Popular password attack",
+    "Workstation hijacking",
+    "Exploiting multiple password use",
+    "Defragmentation attack"
+   ],
+   "answer": "ABCD",
+   "reason": "Danh sách: offline dictionary, specific account, popular password, workstation hijacking, exploiting user mistakes, exploiting multiple password use, electronic monitoring.",
+   "hint": "Một tên được đặt ra, không có trong danh sách."
+  },
+  {
+   "ref": "c41-m05",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Đâu là NHƯỢC ĐIỂM của Single Sign-On (SSO)?",
+   "options": [
+    "Điểm lỗi đơn (single point of failure)",
+    "Phát triển phần mềm phức tạp",
+    "Tốn kém",
+    "Giảm công quản trị khi quên mật khẩu"
+   ],
+   "answer": "ABC",
+   "reason": "SSO: ưu điểm là một mật khẩu mạnh, ID nhất quán, giảm công quản trị; nhược điểm là điểm lỗi đơn, phức tạp, tốn kém.",
+   "hint": "Một phương án là ưu điểm."
+  },
+  {
+   "ref": "c41-m06",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về mật khẩu động / OTP?",
+   "options": [
+    "TOTP dựa trên thời gian",
+    "HOTP dựa trên HMAC và bộ đếm",
+    "Mật khẩu động thường kết hợp mật khẩu thường để tạo 2FA",
+    "TOTP dùng mãi một mã cố định"
+   ],
+   "answer": "ABC",
+   "reason": "TOTP: Time-based OTP; HOTP: HMAC-based OTP (bộ đếm). OTP chỉ dùng một lần, thường làm yếu tố thứ hai.",
+   "hint": "OTP = One-Time Password."
+  },
+  {
+   "ref": "c41-m07",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Xác thực qua mạng (remote user authentication) gặp những mối đe dọa nào?",
+   "options": [
+    "Nghe lén để bắt mật khẩu",
+    "Phát lại (replay) chuỗi xác thực đã quan sát",
+    "Man-in-the-middle",
+    "Nhiệt độ phòng máy tăng"
+   ],
+   "answer": "ABC",
+   "reason": "Ba mối đe dọa được nêu: eavesdropping, replay, man-in-the-middle; vì vậy thường dùng challenge-response.",
+   "hint": "Đều là tấn công trên đường truyền."
+  },
+  {
+   "ref": "c41-m08",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phương thức xác thực IIS nào dùng username / password nhưng KHÔNG truyền mật khẩu dạng rõ?",
+   "options": [
+    "Digest Authentication",
+    "Windows Authentication (NTLM / Kerberos)",
+    "Basic Authentication",
+    "Anonymous Authentication"
+   ],
+   "answer": "AB",
+   "reason": "Digest dùng username/password có mã hoá (băm); Windows Authentication dùng NTLM hoặc Kerberos. Basic gửi dạng rõ; Anonymous không dùng mật khẩu.",
+   "hint": "Basic = đơn giản nhất, gửi nguyên văn."
+  },
+  {
+   "ref": "c41-m09",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Kết hợp nào là xác thực đa yếu tố (MFA) thật sự?",
+   "options": [
+    "Mật khẩu + mã OTP gửi về điện thoại",
+    "Thẻ ATM + mã PIN",
+    "Mật khẩu + câu hỏi bí mật",
+    "Vân tay + mật khẩu"
+   ],
+   "answer": "ABD",
+   "reason": "MFA cần các yếu tố KHÁC loại (know / have / are). Mật khẩu và câu hỏi bí mật đều là 'something you know'.",
+   "hint": "Đếm số LOẠI yếu tố, không đếm số bước."
+  },
+  {
+   "ref": "c41-m10",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về xác thực bằng token?",
+   "options": [
+    "Memory card chỉ lưu dữ liệu, không có bộ xử lý",
+    "Smart card có bộ xử lý và bộ nhớ",
+    "Xác thực token thường dùng cơ chế challenge / response",
+    "Token không bao giờ cần thêm phần cứng"
+   ],
+   "answer": "ABC",
+   "reason": "Memory card chỉ lưu mã; smart card có CPU, ROM/EEPROM/RAM; thường cần đầu đọc (phần cứng bổ sung) và dùng challenge/response.",
+   "hint": "Muốn đọc thẻ thì thường phải có đầu đọc thẻ."
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "$comment": "Câu chọn nhiều đáp án (D-059) Claude tự soạn từ slide và tài liệu bổ sung; loại câu nhieu-dap-an để đề thi thử có phần riêng.",
+ "chapter": 6,
+ "questions": [
+  {
+   "ref": "lab-m01",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Lệnh nào CHỈ xem thông tin, không thay đổi hệ thống?",
+   "options": [
+    "ls -la",
+    "pwd",
+    "id jenny",
+    "chmod 705 /home/joe",
+    "rm -r lab1"
+   ],
+   "answer": "ABC",
+   "reason": "ls, pwd, id chỉ đọc thông tin. chmod đổi quyền, rm -r xoá dữ liệu.",
+   "hint": "Lệnh đổi quyền và lệnh xoá đều làm thay đổi."
+  },
+  {
+   "ref": "lab-m02",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Lệnh Nmap nào nhận diện dịch vụ / phiên bản và/hoặc hệ điều hành của máy đích?",
+   "options": [
+    "nmap -sV <IP>",
+    "nmap -O <IP>",
+    "nmap -A <IP>",
+    "nmap --iflist"
+   ],
+   "answer": "ABC",
+   "reason": "-sV: phiên bản dịch vụ; -O: hệ điều hành; -A: gồm cả hai và hơn nữa. --iflist chỉ liệt kê giao diện mạng của máy quét.",
+   "hint": "Một lệnh không quét máy nào cả."
+  },
+  {
+   "ref": "lab-m03",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Nmap báo những trạng thái cổng nào trong lab?",
+   "options": [
+    "open",
+    "closed",
+    "filtered",
+    "encrypted"
+   ],
+   "answer": "ABC",
+   "reason": "open: có dịch vụ; closed: máy phản hồi nhưng không có dịch vụ; filtered: bị lọc, không phân biệt được.",
+   "hint": "Trạng thái nói về việc cổng có trả lời hay không, không nói về mã hoá."
+  },
+  {
+   "ref": "lab-m04",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Trong `netstat -tulnp`, tuỳ chọn nào được giải thích ĐÚNG?",
+   "options": [
+    "-t: TCP",
+    "-l: chỉ cổng đang lắng nghe (listening)",
+    "-p: hiện tiến trình dùng cổng",
+    "-u: lọc theo user"
+   ],
+   "answer": "ABC",
+   "reason": "-u là UDP, không phải user. -n hiện dạng số.",
+   "hint": "t và u là hai giao thức tầng vận chuyển."
+  },
+  {
+   "ref": "lab-m05",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Lệnh nào dùng trong Lab 4.2 để tạo nhóm HR và đưa jenny vào nhóm mà KHÔNG mất các nhóm phụ đang có?",
+   "options": [
+    "sudo groupadd HR",
+    "sudo adduser jenny",
+    "sudo usermod -aG HR jenny",
+    "sudo usermod -G HR jenny"
+   ],
+   "answer": "ABC",
+   "reason": "-G thiếu -a sẽ THAY danh sách nhóm phụ bằng HR, mất các nhóm cũ. -aG = append vào nhóm phụ.",
+   "hint": "a = append (nối thêm)."
+  },
+  {
+   "ref": "lab-m06",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về cấu hình module Metasploit trong Lab 3?",
+   "options": [
+    "RHOSTS là IP máy đích (Windows VM)",
+    "LHOST là IP của máy Kali",
+    "show options liệt kê các tham số của module",
+    "search dùng để thực thi module"
+   ],
+   "answer": "ABC",
+   "reason": "search chỉ tìm module; thực thi bằng run / exploit.",
+   "hint": "R = remote, L = local."
+  },
+  {
+   "ref": "lab-m07",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về sha256sum trong Lab 1?",
+   "options": [
+    "Băm không phải mã hoá",
+    "sha256sum -c báo FAILED khi tệp đã bị sửa",
+    "Dùng để kiểm tra tính toàn vẹn của tệp",
+    "Có thể khôi phục nội dung tệp từ giá trị băm"
+   ],
+   "answer": "ABC",
+   "reason": "Hàm băm là một chiều: không khôi phục được nội dung; dùng để phát hiện thay đổi (toàn vẹn).",
+   "hint": "Hàm băm là hàm một chiều."
+  },
+  {
+   "ref": "lab-m08",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Mục nào thuộc Account Lockout Policy trên Windows XP (Lab 4.1)?",
+   "options": [
+    "Account lockout threshold",
+    "Account lockout duration",
+    "Reset account lockout counter after",
+    "Minimum password length"
+   ],
+   "answer": "ABC",
+   "reason": "Account Lockout Policy có 3 mục; Minimum password length thuộc Password Policy.",
+   "hint": "Ba mục đều có chữ 'lockout'."
+  }
+ ]
+}

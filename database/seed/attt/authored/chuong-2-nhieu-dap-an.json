@@ -1,0 +1,128 @@
+{
+ "$comment": "Câu chọn nhiều đáp án (D-059) Claude tự soạn từ slide và tài liệu bổ sung; loại câu nhieu-dap-an để đề thi thử có phần riêng.",
+ "chapter": 2,
+ "questions": [
+  {
+   "ref": "c2-m01",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Hàm C nào sao chép dữ liệu mà KHÔNG kiểm tra kích thước vùng đích, dễ gây tràn bộ đệm?",
+   "options": [
+    "strcpy()",
+    "strcat()",
+    "memcpy()",
+    "strncpy() dùng đúng độ dài đích"
+   ],
+   "answer": "ABC",
+   "reason": "strcpy, strcat, memcpy chép theo nguồn (hoặc độ dài truyền vào) mà không biết vùng đích lớn bao nhiêu. Slide khuyên dùng hàm có giới hạn như strncpy, strncat.",
+   "hint": "Hàm 'n' cho phép giới hạn số byte chép."
+  },
+  {
+   "ref": "c2-m02",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Một stack frame gồm những vùng nào?",
+   "options": [
+    "Arguments (tham số)",
+    "Return Address (địa chỉ trả về)",
+    "Previous Frame Pointer",
+    "Local Variables (biến cục bộ)",
+    "Heap metadata"
+   ],
+   "answer": "ABCD",
+   "reason": "Stack frame: arguments, return address, previous frame pointer (ebp cũ), local variables. Heap metadata thuộc vùng heap.",
+   "hint": "Heap là vùng bộ nhớ khác với stack."
+  },
+  {
+   "ref": "c2-m03",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Vùng bộ nhớ nào lưu biến static / global?",
+   "options": [
+    "BSS segment",
+    "Data segment",
+    "Text segment",
+    "Stack"
+   ],
+   "answer": "AB",
+   "reason": "BSS lưu biến static/global CHƯA khởi tạo; Data lưu biến static/global ĐÃ khởi tạo. Text chứa mã lệnh, stack chứa biến cục bộ.",
+   "hint": "Một vùng cho biến đã khởi tạo, một vùng cho biến chưa khởi tạo."
+  },
+  {
+   "ref": "c2-m04",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Biện pháp chống tràn bộ đệm nào thuộc tầng hệ điều hành hoặc phần cứng?",
+   "options": [
+    "ASLR (ngẫu nhiên hoá không gian địa chỉ)",
+    "NX bit (No-eXecute)",
+    "Non-executable stack",
+    "Program static analyzer",
+    "Dùng strncpy thay strcpy"
+   ],
+   "answer": "ABC",
+   "reason": "Tầng HĐH: ASLR, stack không thực thi; tầng phần cứng: NX bit. Static analyzer là công cụ phân tích; strncpy là tầng hàm/thư viện.",
+   "hint": "Hai phương án làm việc với mã nguồn, không phải với HĐH / CPU."
+  },
+  {
+   "ref": "c2-m05",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Lỗ hổng chương trình được phân loại theo những trục nào?",
+   "options": [
+    "Chủ ý hay vô ý",
+    "Vị trí (HĐH, phần cứng…)",
+    "Thời điểm (phát triển hay bảo trì)",
+    "Giá bán của phần mềm"
+   ],
+   "answer": "ABC",
+   "reason": "Ba trục: intentional/unintentional, vị trí xuất hiện, thời điểm xuất hiện.",
+   "hint": "Trả lời các câu hỏi: cố ý không? ở đâu? khi nào?"
+  },
+  {
+   "ref": "c2-m06",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ghép nào ĐÚNG giữa ví dụ và nhóm vấn đề an toàn phần mềm?",
+   "options": [
+    "XSS – tương tác không an toàn giữa các thành phần",
+    "Buffer overflow – quản lý tài nguyên rủi ro",
+    "Thiếu xác thực cho chức năng quan trọng – phòng thủ rò rỉ",
+    "Buffer overflow – tương tác không an toàn giữa các thành phần"
+   ],
+   "answer": "ABC",
+   "reason": "XSS, invalidated input: insecure interaction; buffer overflow: risky resource management; thiếu xác thực / phân quyền: leaky (porous) defenses.",
+   "hint": "Bộ đệm là một 'tài nguyên' bộ nhớ."
+  },
+  {
+   "ref": "c2-m07",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Trong Lab 1 (SEED buffer overflow), lệnh / cờ nào LÀM YẾU cơ chế bảo vệ?",
+   "options": [
+    "gcc -fno-stack-protector",
+    "gcc -z execstack",
+    "sudo sysctl -w kernel.randomize_va_space=0",
+    "gcc -z noexecstack"
+   ],
+   "answer": "ABC",
+   "reason": "-fno-stack-protector tắt canary, -z execstack cho stack thực thi (tắt NX), randomize_va_space=0 tắt ASLR. -z noexecstack lại BẬT NX.",
+   "hint": "'no' trong noexecstack nghĩa là stack không thực thi được."
+  },
+  {
+   "ref": "c2-m08",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Tràn bộ đệm trên stack có thể dẫn tới hậu quả nào?",
+   "options": [
+    "Chương trình bị crash",
+    "Ghi đè địa chỉ trả về (return address)",
+    "Kẻ tấn công chiếm luồng thực thi để chạy mã khác",
+    "Chương trình tự vá lỗi"
+   ],
+   "answer": "ABC",
+   "reason": "Dữ liệu tràn ghi đè ebp và return address: chương trình có thể crash, hoặc bị chuyển hướng tới mã của kẻ tấn công.",
+   "hint": "Không có lỗi nào tự sửa được chính nó."
+  }
+ ]
+}

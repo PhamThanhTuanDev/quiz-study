@@ -1,0 +1,372 @@
+{
+ "$comment": "Câu gõ lệnh (D-059) Claude tự soạn từ phụ lục lệnh của tài liệu bổ sung; loại câu go-lenh, không đưa vào đề thi thử (đề thật là trắc nghiệm).",
+ "chapter": 6,
+ "questions": [
+  {
+   "ref": "lab-g01",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh in đường dẫn thư mục đang đứng.",
+   "accepted": [
+    "pwd"
+   ],
+   "reason": "pwd = print working directory.",
+   "hint": "3 chữ cái: print working directory."
+  },
+  {
+   "ref": "lab-g02",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh liệt kê CHI TIẾT các mục trong thư mục hiện hành, KỂ CẢ mục ẩn.",
+   "accepted": [
+    "ls -la",
+    "ls -al",
+    "ls -l -a",
+    "ls -a -l"
+   ],
+   "reason": "-l hiện chi tiết (quyền, chủ, nhóm…), -a gồm cả tên bắt đầu bằng dấu chấm. Gộp hai tuỳ chọn: -la.",
+   "hint": "Hai tuỳ chọn một chữ cái: l (long) và a (all)."
+  },
+  {
+   "ref": "lab-g03",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh xem quyền và chủ của CHÍNH thư mục /home/joe (không liệt kê bên trong).",
+   "accepted": [
+    "ls -ld /home/joe",
+    "ls -dl /home/joe",
+    "ls -l -d /home/joe",
+    "ls -d -l /home/joe"
+   ],
+   "reason": "-d hiện bản thân thư mục thay vì nội dung bên trong; kết hợp -l để xem quyền.",
+   "hint": "Thêm -d (directory) vào ls -l."
+  },
+  {
+   "ref": "lab-g04",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh tạo nhóm HR (có dùng sudo).",
+   "accepted": [
+    "sudo groupadd HR"
+   ],
+   "reason": "groupadd tạo nhóm; cần quyền quản trị. Tên nhóm phân biệt hoa thường: HR.",
+   "hint": "Ghép hai từ: group + add."
+  },
+  {
+   "ref": "lab-g05",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh thêm user jenny vào nhóm phụ HR mà VẪN GIỮ các nhóm phụ cũ (có dùng sudo).",
+   "accepted": [
+    "sudo usermod -aG HR jenny",
+    "sudo usermod -a -G HR jenny"
+   ],
+   "reason": "usermod -aG <nhóm> <user>: -a (append) phải đi kèm -G, nếu không danh sách nhóm phụ bị thay mới.",
+   "hint": "Thứ tự: usermod, tuỳ chọn -aG, tên nhóm, rồi tên user."
+  },
+  {
+   "ref": "lab-g06",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh xem UID, GID và các nhóm của user jenny.",
+   "accepted": [
+    "id jenny"
+   ],
+   "reason": "id <user> hiện uid, gid và danh sách groups; dùng để xác nhận jenny đã vào nhóm HR.",
+   "hint": "Lệnh chỉ có 2 chữ cái."
+  },
+  {
+   "ref": "lab-g07",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh chuyển sang phiên đăng nhập của jenny, nạp môi trường đăng nhập của jenny.",
+   "accepted": [
+    "su - jenny",
+    "su -l jenny",
+    "su --login jenny"
+   ],
+   "reason": "su - <user>: dấu - (hoặc -l / --login) nạp môi trường đăng nhập của user đích.",
+   "hint": "su = switch user; thêm một dấu gạch."
+  },
+  {
+   "ref": "lab-g08",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh GỠ quyền đi qua (x) của others trên thư mục /home/joe (có dùng sudo).",
+   "accepted": [
+    "sudo chmod o-x /home/joe"
+   ],
+   "reason": "Dạng ký hiệu: o (others) - (gỡ) x (execute/traverse). Sau đó jenny cd vào sẽ bị Permission denied.",
+   "hint": "Ai (u/g/o) + dấu (+/-) + quyền (r/w/x)."
+  },
+  {
+   "ref": "lab-g09",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh đặt quyền /home/joe dạng SỐ: owner rwx, group không có quyền, others r-x (có dùng sudo).",
+   "accepted": [
+    "sudo chmod 705 /home/joe"
+   ],
+   "reason": "rwx = 4+2+1 = 7; --- = 0; r-x = 4+1 = 5 → 705.",
+   "hint": "r = 4, w = 2, x = 1; ba chữ số theo thứ tự owner, group, others."
+  },
+  {
+   "ref": "lab-g10",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh tạo tệp rỗng test.txt trong thư mục hiện hành.",
+   "accepted": [
+    "touch test.txt"
+   ],
+   "reason": "touch tạo tệp rỗng nếu chưa có (có rồi thì cập nhật thời gian).",
+   "hint": "Lệnh 'chạm' vào tệp."
+  },
+  {
+   "ref": "lab-g11",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh biên dịch hello.c thành chương trình chạy được tên hello.",
+   "accepted": [
+    "gcc hello.c -o hello",
+    "gcc -o hello hello.c"
+   ],
+   "reason": "gcc <nguồn> -o <tên>: -o đặt tên tệp đầu ra; không có -o thì tên mặc định là a.out.",
+   "hint": "Tuỳ chọn -o (output) đặt tên chương trình."
+  },
+  {
+   "ref": "lab-g12",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh chạy chương trình hello nằm trong thư mục hiện hành.",
+   "accepted": [
+    "./hello"
+   ],
+   "reason": "./ chỉ rõ chương trình ở thư mục hiện hành, vì thư mục hiện hành thường không nằm trong PATH.",
+   "hint": "Dấu chấm là thư mục hiện hành."
+  },
+  {
+   "ref": "lab-g13",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh (kiểu mới trên Kali) xem địa chỉ IP của các giao diện mạng.",
+   "accepted": [
+    "ip a",
+    "ip addr",
+    "ip address",
+    "ip addr show",
+    "ip a s"
+   ],
+   "reason": "ip a (ip address) hiện giao diện, IP, MAC, trạng thái UP/DOWN. ifconfig là công cụ cũ; ipconfig là lệnh Windows.",
+   "hint": "Lệnh tên 'ip' + viết tắt của address."
+  },
+  {
+   "ref": "lab-g14",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh gửi ĐÚNG 4 gói ping tới 192.168.56.101.",
+   "accepted": [
+    "ping -c 4 192.168.56.101",
+    "ping -c4 192.168.56.101"
+   ],
+   "reason": "-c <số> (count) dừng sau số gói chỉ định; Linux không có -c thì ping chạy mãi tới khi Ctrl+C.",
+   "hint": "c = count."
+  },
+  {
+   "ref": "lab-g15",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh netstat liệt kê cổng TCP và UDP đang LẮNG NGHE, dạng SỐ, kèm TIẾN TRÌNH (có dùng sudo).",
+   "accepted": [
+    "sudo netstat -tulnp",
+    "sudo netstat -tunlp",
+    "sudo netstat -lntup",
+    "sudo netstat -ltunp",
+    "sudo netstat -plntu"
+   ],
+   "reason": "-t TCP, -u UDP, -l listening, -n dạng số, -p tiến trình. Trên Linux thứ tự chữ cái không quan trọng; ứng dụng nhận các thứ tự hay gặp, tài liệu viết -tulnp.",
+   "hint": "Năm chữ cái: t, u, l, n, p (tài liệu viết theo thứ tự này)."
+  },
+  {
+   "ref": "lab-g16",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh nmap nhận diện DỊCH VỤ và PHIÊN BẢN trên máy 192.168.56.101.",
+   "accepted": [
+    "nmap -sV 192.168.56.101",
+    "sudo nmap -sV 192.168.56.101"
+   ],
+   "reason": "-sV = service/version detection. Chú ý V viết HOA.",
+   "hint": "s + V (version), V viết hoa."
+  },
+  {
+   "ref": "lab-g17",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh nmap đoán HỆ ĐIỀU HÀNH của máy 192.168.56.101 (có dùng sudo).",
+   "accepted": [
+    "sudo nmap -O 192.168.56.101"
+   ],
+   "reason": "-O (chữ O hoa) = OS detection, cần quyền root để gửi gói tin thô.",
+   "hint": "Chữ cái đầu của OS, viết hoa."
+  },
+  {
+   "ref": "lab-g18",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh nmap CHỈ quét cổng 8080 trên localhost 127.0.0.1.",
+   "accepted": [
+    "nmap -p 8080 127.0.0.1",
+    "nmap -p8080 127.0.0.1",
+    "nmap 127.0.0.1 -p 8080"
+   ],
+   "reason": "-p <cổng> chỉ định cổng / dải cổng cần quét.",
+   "hint": "p = port."
+  },
+  {
+   "ref": "lab-g19",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh nmap quét NHANH (fast scan) máy 192.168.56.101.",
+   "accepted": [
+    "nmap -F 192.168.56.101",
+    "sudo nmap -F 192.168.56.101"
+   ],
+   "reason": "-F quét nhóm cổng phổ biến, nhanh hơn quét mặc định.",
+   "hint": "F = fast, viết hoa."
+  },
+  {
+   "ref": "lab-g20",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh tính giá trị băm SHA-256 của tệp a.txt.",
+   "accepted": [
+    "sha256sum a.txt"
+   ],
+   "reason": "sha256sum in giá trị băm và tên tệp; dùng để kiểm tra toàn vẹn.",
+   "hint": "Tên thuật toán + 'sum'."
+  },
+  {
+   "ref": "lab-g21",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh đối chiếu tệp với checksum đã lưu trong a.txt.sha256.",
+   "accepted": [
+    "sha256sum -c a.txt.sha256",
+    "sha256sum --check a.txt.sha256"
+   ],
+   "reason": "-c (check) tính lại và so sánh: OK là khớp, FAILED là tệp đã bị sửa.",
+   "hint": "c = check."
+  },
+  {
+   "ref": "lab-g22",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh mở web server Python ở cổng 8080 và cho chạy NỀN.",
+   "accepted": [
+    "python3 -m http.server 8080 &"
+   ],
+   "reason": "python3 -m http.server <cổng> phục vụ thư mục hiện hành; dấu & đưa tiến trình xuống nền.",
+   "hint": "Ký tự cuối dòng đưa lệnh xuống nền."
+  },
+  {
+   "ref": "lab-g23",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh dừng tác vụ nền SỐ 1 của shell hiện tại.",
+   "accepted": [
+    "kill %1"
+   ],
+   "reason": "%1 là job số 1 của shell (khác với PID).",
+   "hint": "Dùng dấu phần trăm trước số thứ tự job."
+  },
+  {
+   "ref": "lab-g24",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh TẮT ASLR bằng sysctl (có dùng sudo).",
+   "accepted": [
+    "sudo sysctl -w kernel.randomize_va_space=0"
+   ],
+   "reason": "-w ghi tham số kernel; randomize_va_space = 0 tắt ASLR, 2 là bật đầy đủ. Chỉ làm trong VM lab và hoàn nguyên snapshot.",
+   "hint": "Tham số kernel.randomize_va_space, giá trị 0."
+  },
+  {
+   "ref": "lab-g25",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh đặt quyền rwxr-xr-x KÈM bit Set-UID cho tệp stack, dạng số (có dùng sudo).",
+   "accepted": [
+    "sudo chmod 4755 stack"
+   ],
+   "reason": "Chữ số thứ tư đứng đầu: 4 = Set-UID; 755 = rwxr-xr-x.",
+   "hint": "Set-UID là số 4 đặt trước 3 chữ số quyền."
+  },
+  {
+   "ref": "lab-g26",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh biên dịch stack.c thành chương trình stack, chỉ TẮT stack canary (một cờ).",
+   "accepted": [
+    "gcc -fno-stack-protector stack.c -o stack",
+    "gcc -fno-stack-protector -o stack stack.c",
+    "gcc -o stack -fno-stack-protector stack.c",
+    "gcc -o stack stack.c -fno-stack-protector",
+    "gcc stack.c -o stack -fno-stack-protector",
+    "gcc stack.c -fno-stack-protector -o stack"
+   ],
+   "reason": "-fno-stack-protector tắt StackGuard (canary). Thứ tự các tuỳ chọn gcc không quan trọng.",
+   "hint": "Cờ bắt đầu bằng -fno-…"
+  },
+  {
+   "ref": "lab-g27",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh mở giao diện dòng lệnh của Metasploit Framework.",
+   "accepted": [
+    "msfconsole"
+   ],
+   "reason": "msfconsole mở Metasploit; sau đó dùng search, use, show options, set, run.",
+   "hint": "msf + console."
+  },
+  {
+   "ref": "lab-g28",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Trong msfconsole, gõ lệnh đặt máy ĐÍCH là 192.168.56.101.",
+   "accepted": [
+    "set RHOSTS 192.168.56.101",
+    "set rhosts 192.168.56.101",
+    "set RHOST 192.168.56.101"
+   ],
+   "reason": "RHOSTS = remote host(s), máy đích. LHOST là máy Kali.",
+   "hint": "R = remote."
+  },
+  {
+   "ref": "lab-g29",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh tạo thư mục lab1/src, tạo luôn thư mục cha nếu còn thiếu.",
+   "accepted": [
+    "mkdir -p lab1/src"
+   ],
+   "reason": "-p (parents) tạo các thư mục cha còn thiếu, không báo lỗi nếu đã có.",
+   "hint": "p = parents."
+  },
+  {
+   "ref": "lab-g30",
+   "type": "text",
+   "category": "go-lenh",
+   "content": "Gõ lệnh tìm các dòng chứa 'failed' (KHÔNG phân biệt hoa thường) trong tệp auth.log.",
+   "accepted": [
+    "grep -i failed auth.log",
+    "grep -i 'failed' auth.log",
+    "grep -i \"failed\" auth.log",
+    "grep -i Failed auth.log",
+    "grep -i 'Failed' auth.log",
+    "grep -i \"Failed\" auth.log"
+   ],
+   "reason": "grep -i <mẫu> <tệp>: -i bỏ phân biệt hoa thường.",
+   "hint": "i = ignore case."
+  }
+ ]
+}

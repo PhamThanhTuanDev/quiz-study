@@ -1,5 +1,6 @@
 {
-  "$comment": "Môn An toàn thông tin (D-057). Toàn bộ câu do Claude tự soạn (authored/*.json) từ slide môn học (ch01–ch04.2.pdf) và tài liệu bổ sung của chủ dự án; tài liệu gốc không đưa lên Git. Dựng file import: python scripts/build_authored_import.py attt",
+  "$comment": "Môn An toàn thông tin (D-057). Toàn bộ câu do Claude tự soạn (authored/*.json) từ slide môn học (ch01–ch04.2.pdf) và tài liệu bổ sung của chủ dự án; tài liệu gốc không đưa lên Git. D-059: lý thuyết từng bài (theory/), bảng tra cứu lệnh (reference.json), câu chọn nhiều đáp án (loại nhieu-dap-an, có phần riêng trong đề thi thử) và câu gõ lệnh (loại go-lenh, chỉ để luyện tập). Dựng file import: python scripts/build_authored_import.py attt",
+  "reference": "reference.json",
   "subject": {
     "slug": "attt",
     "name": "An toàn thông tin",
@@ -8,24 +9,25 @@
     "displayOrder": 1,
     "published": true,
     "exam": {
-      "$comment": "Đề thi thử giữa kỳ: 40 câu / 45 phút, rút ngẫu nhiên theo từng chương để chương nào cũng có câu. Chưa có cấu trúc đề thật của giảng viên.",
+      "$comment": "Đề thi thử giữa kỳ: 40 câu / 45 phút, rút ngẫu nhiên theo từng chương để chương nào cũng có câu, cộng 5 câu chọn nhiều đáp án (D-059). Chưa có cấu trúc đề thật của giảng viên.",
       "timeLimitMinutes": 45,
       "sections": [
-        { "category": "chuong-1", "title": "Chương 1 – Tổng quan", "questionCount": 8 },
-        { "category": "chuong-2", "title": "Chương 2 – An toàn phần mềm", "questionCount": 6 },
-        { "category": "chuong-3", "title": "Chương 3 – An toàn hệ điều hành", "questionCount": 7 },
-        { "category": "chuong-4-1", "title": "Chương 4.1 – Xác thực", "questionCount": 7 },
-        { "category": "chuong-4-2", "title": "Chương 4.2 – Kiểm soát truy cập", "questionCount": 7 },
-        { "category": "lenh-lab", "title": "Lệnh Kali/Linux và thao tác lab", "questionCount": 5 }
+        { "category": "chuong-1", "title": "Chương 1 – Tổng quan", "questionCount": 7 },
+        { "category": "chuong-2", "title": "Chương 2 – An toàn phần mềm", "questionCount": 5 },
+        { "category": "chuong-3", "title": "Chương 3 – An toàn hệ điều hành", "questionCount": 6 },
+        { "category": "chuong-4-1", "title": "Chương 4.1 – Xác thực", "questionCount": 6 },
+        { "category": "chuong-4-2", "title": "Chương 4.2 – Kiểm soát truy cập", "questionCount": 6 },
+        { "category": "lenh-lab", "title": "Lệnh Kali/Linux và thao tác lab", "questionCount": 5 },
+        { "category": "nhieu-dap-an", "title": "Câu chọn nhiều đáp án", "questionCount": 5 }
       ]
     }
   },
   "chapters": [
-    { "number": 1, "code": "Chương 1", "title": "Tổng quan về an toàn thông tin", "category": "chuong-1", "sourceFile": "ch01.pdf", "file": "chuong-1.json" },
-    { "number": 2, "code": "Chương 2", "title": "An toàn phần mềm và tràn bộ đệm", "category": "chuong-2", "sourceFile": "ch02.pdf", "file": "chuong-2.json" },
-    { "number": 3, "code": "Chương 3", "title": "An toàn hệ điều hành và máy ảo", "category": "chuong-3", "sourceFile": "ch03.pdf", "file": "chuong-3.json" },
-    { "number": 4, "code": "Chương 4.1", "title": "Xác thực", "category": "chuong-4-1", "sourceFile": "ch04.1.pdf", "file": "chuong-4-1.json" },
-    { "number": 5, "code": "Chương 4.2", "title": "Kiểm soát truy cập", "category": "chuong-4-2", "sourceFile": "ch04.2.pdf", "file": "chuong-4-2.json" },
-    { "number": 6, "code": "Lab", "title": "Lệnh Kali/Linux và thao tác trong các bài lab", "category": "lenh-lab", "sourceFile": "Tai_lieu_hoc_tap_An_toan_thong_tin_Chuong_1_den_4_Bo_sung.docx", "file": "lenh-lab.json" }
+    { "number": 1, "code": "Chương 1", "title": "Tổng quan về an toàn thông tin", "category": "chuong-1", "sourceFile": "ch01.pdf", "file": "chuong-1.json", "extraFiles": ["chuong-1-nhieu-dap-an.json"], "theory": "theory/chuong-1.json" },
+    { "number": 2, "code": "Chương 2", "title": "An toàn phần mềm và tràn bộ đệm", "category": "chuong-2", "sourceFile": "ch02.pdf", "file": "chuong-2.json", "extraFiles": ["chuong-2-nhieu-dap-an.json"], "theory": "theory/chuong-2.json" },
+    { "number": 3, "code": "Chương 3", "title": "An toàn hệ điều hành và máy ảo", "category": "chuong-3", "sourceFile": "ch03.pdf", "file": "chuong-3.json", "extraFiles": ["chuong-3-nhieu-dap-an.json"], "theory": "theory/chuong-3.json" },
+    { "number": 4, "code": "Chương 4.1", "title": "Xác thực", "category": "chuong-4-1", "sourceFile": "ch04.1.pdf", "file": "chuong-4-1.json", "extraFiles": ["chuong-4-1-nhieu-dap-an.json"], "theory": "theory/chuong-4-1.json" },
+    { "number": 5, "code": "Chương 4.2", "title": "Kiểm soát truy cập", "category": "chuong-4-2", "sourceFile": "ch04.2.pdf", "file": "chuong-4-2.json", "extraFiles": ["chuong-4-2-nhieu-dap-an.json"], "theory": "theory/chuong-4-2.json" },
+    { "number": 6, "code": "Lab", "title": "Lệnh Kali/Linux và thao tác trong các bài lab", "category": "lenh-lab", "sourceFile": "Tai_lieu_hoc_tap_An_toan_thong_tin_Chuong_1_den_4_Bo_sung.docx", "file": "lenh-lab.json", "extraFiles": ["lenh-lab-nhieu-dap-an.json", "lenh-lab-go-lenh.json"], "theory": "theory/lenh-lab.json" }
   ]
 }

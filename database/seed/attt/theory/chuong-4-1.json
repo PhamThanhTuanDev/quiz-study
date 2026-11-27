@@ -1,0 +1,374 @@
+[
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Mục tiêu chương",
+  "text": "• Hiểu mục tiêu của xác thực (Authentication Goals).\n• Triển khai xác thực bằng mật khẩu (password authentication).\n• Nhận diện các mối đe dọa đối với xác thực."
+ },
+ {
+  "type": "heading",
+  "text": "Kiến trúc AAA và khái niệm xác thực"
+ },
+ {
+  "type": "paragraph",
+  "text": "AAA là khung kiến trúc để cấu hình ba chức năng nền tảng. Xác thực (Authentication) là việc kiểm chứng thông tin định danh (credential) như Username/User ID và mật khẩu để xác minh danh tính của bạn."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Thành phần",
+   "Câu hỏi trả lời",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "Authentication",
+    "Ai được phép truy cập?",
+    "Xác minh rằng credential của người dùng/thực thể là hợp lệ."
+   ],
+   [
+    "Authorization",
+    "Họ được làm gì?",
+    "Cấp quyền/phép cho một thực thể truy cập tài nguyên hệ thống."
+   ],
+   [
+    "Accounting",
+    "Họ đã làm gì?",
+    "Kiểm tra bản ghi và hoạt động hệ thống để đánh giá kiểm soát, bảo đảm tuân thủ chính sách và quy trình."
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Ba yếu tố xác thực (Authentication Factors)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Các yếu tố xác thực xác định những yếu tố khác nhau mà hệ thống dùng để xác minh danh tính trước khi cấp quyền truy cập:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Yếu tố",
+   "Bản chất",
+   "Ví dụ"
+  ],
+  "rows": [
+   [
+    "Something you know",
+    "Điều bạn biết",
+    "Mật khẩu, PIN, câu hỏi bí mật."
+   ],
+   [
+    "Something you have",
+    "Vật bạn có",
+    "Thẻ thông minh, token, điện thoại nhận OTP."
+   ],
+   [
+    "Something you are",
+    "Điều bạn là",
+    "Sinh trắc học: vân tay, khuôn mặt, mống mắt."
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Mục tiêu của xác thực"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Mục tiêu",
+   "Nội dung"
+  ],
+  "rows": [
+   [
+    "Availability (Sẵn sàng)",
+    "Khi credential đúng được xuất trình, tài nguyên phải được cấp cho tiến trình (thay mặt người dùng)."
+   ],
+   [
+    "No False Positive",
+    "Không được xảy ra việc credential sai nhưng vẫn được cấp quyền."
+   ],
+   [
+    "No False Negative",
+    "Không được xảy ra việc credential đúng nhưng lại bị từ chối."
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Câu hỏi ôn tập (Quiz)",
+  "text": "**Q1:** Kẻ tấn công đoán đúng mật khẩu của Alice và đăng nhập với tư cách cô ấy. Đây là trường hợp nào? → **False positive** (hệ thống chấp nhận nhầm: mật khẩu đúng nhưng người đăng nhập không phải Alice).\n**Q2:** Thiết bị cá nhân không chia sẻ – mối đe dọa nào thúc đẩy việc dùng xác thực? → **Nhiễm malware** có thể lấy cắp dữ liệu nhạy cảm, và **mất/trộm thiết bị.**\n**Q3:** Ngân hàng gửi PIN giới hạn thời gian tới smartphone để xác thực. Đây là ví dụ của? → **Something you have.**"
+ },
+ {
+  "type": "heading",
+  "text": "Đánh giá rủi ro cho xác thực người dùng"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Mức đảm bảo (Assurance)",
+   "Tác động tiềm năng (Impact)"
+  ],
+  "rows": [
+   [
+    "Level 1: Rất ít hoặc không tin cậy vào tính hợp lệ của danh tính",
+    "Low: ảnh hưởng bất lợi tới hoạt động của tổ chức"
+   ],
+   [
+    "Level 2: Có một chút tin cậy",
+    "Moderate: ảnh hưởng bất lợi nghiêm trọng"
+   ],
+   [
+    "Level 3: Tin cậy cao",
+    "High: ảnh hưởng nghiêm trọng hoặc thảm họa"
+   ],
+   [
+    "Level 4: Tin cậy rất cao",
+    "(Ánh xạ mức tác động ↔ mức đảm bảo phù hợp)"
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Xác thực dựa trên mật khẩu (Password-Based)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Hệ thống mật khẩu là tuyến phòng thủ chống kẻ xâm nhập. Người dùng cung cấp name/ID + Password; mật khẩu dùng để xác thực danh tính của cá nhân đăng nhập. Áp dụng cho mọi hệ thống đa người dùng, server mạng, website thương mại điện tử..."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Các điểm yếu của mật khẩu (Vulnerability of Passwords)**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "#",
+   "Kiểu tấn công",
+   "Mô tả"
+  ],
+  "rows": [
+   [
+    "1",
+    "Offline dictionary attack",
+    "Kẻ tấn công lấy được file mật khẩu, so khớp hash với hash của các mật khẩu phổ biến."
+   ],
+   [
+    "2",
+    "Specific account attack",
+    "Nhắm vào một tài khoản cụ thể, thử đoán mật khẩu tới khi đúng."
+   ],
+   [
+    "3",
+    "Popular password attack",
+    "Chọn một mật khẩu phổ biến rồi thử trên nhiều tài khoản."
+   ],
+   [
+    "4",
+    "Workstation hijacking",
+    "Chờ máy đã đăng nhập không có người trông để chiếm."
+   ],
+   [
+    "5",
+    "Exploiting user mistakes",
+    "Người dùng ghi mật khẩu ra giấy vì khó nhớ."
+   ],
+   [
+    "6",
+    "Exploiting multiple password use",
+    "Dùng mật khẩu giống nhau cho nhiều ứng dụng."
+   ],
+   [
+    "7",
+    "Electronic monitoring",
+    "Nghe lén mật khẩu khi truyền qua mạng để đăng nhập từ xa."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Quy tắc mật khẩu (Password Rules)**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Mã hóa một chiều bằng thuật toán mạnh; không viết ra và để gần máy hay trong ngăn bàn.",
+   "Nên đổi mỗi 30 ngày (thông báo trước); lưu lịch sử để chặn dùng lại mật khẩu trong vòng 1 năm.",
+   "Độ dài ≥ 8 (tốt hơn là 12) ký tự, gồm ít nhất 3 trong: chữ cái, chữ số, hoa/thường, ký tự đặc biệt.",
+   "Không gắn với thông tin nhận dạng người dùng (tên người thân, thú cưng).",
+   "**Bốn kỹ thuật cơ bản:** giáo dục người dùng; mật khẩu do máy sinh; kiểm tra mật khẩu phản ứng (reactive); chính sách mật khẩu phức tạp."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Single Sign-On (SSO)**"
+ },
+ {
+  "type": "paragraph",
+  "text": "SSO cho phép người dùng dùng một ID và mật khẩu để đăng nhập nhiều ứng dụng trong doanh nghiệp."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Ưu điểm",
+   "Nhược điểm"
+  ],
+  "rows": [
+   [
+    "Một mật khẩu tốt thay cho nhiều mật khẩu",
+    "Điểm lỗi đơn (single point of failure) → lộ là xâm phạm toàn bộ"
+   ],
+   [
+    "ID nhất quán trên toàn hệ thống",
+    "Phát triển phần mềm phức tạp do đa dạng HĐH"
+   ],
+   [
+    "Giảm công quản trị khi thiết lập và quên mật khẩu; truy cập nhanh",
+    "Tốn kém (expensive)"
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Triển khai xác thực mật khẩu & Hàm băm"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Phương pháp",
+   "Cách làm & rủi ro"
+  ],
+  "rows": [
+   [
+    "Method 1: Lưu danh sách mật khẩu",
+    "Lưu mật khẩu cho từng user trong file hệ thống, chỉ root/admin đọc được. Rủi ro: nếu đặt quyền sai, hoặc an ninh bị phá, mật khẩu lộ cho kẻ tấn công; admin không nên biết mật khẩu."
+   ],
+   [
+    "Method 2: Lưu giá trị dẫn xuất",
+    "Không lưu mật khẩu, lưu giá trị băm (one-way hash) của mật khẩu; file chỉ root/admin đọc. An toàn hơn nhiều vì không thể suy ngược mật khẩu từ hash."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Hàm băm (Hash Function) ánh xạ thông điệp độ dài thay đổi thành giá trị băm độ dài cố định (message digest). Mục tiêu chính: toàn vẹn dữ liệu (data integrity). Vấn đề: hacker có thể viết chương trình brute-force đoán mật khẩu – để chống lại, người ta phát triển mật khẩu động (dynamic passwords)."
+ },
+ {
+  "type": "heading",
+  "text": "Mật khẩu động & Xác thực không mật khẩu"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Loại",
+   "Cơ chế"
+  ],
+  "rows": [
+   [
+    "TOTP",
+    "Time-based OTP – tính duy nhất của OTP dựa trên thời gian hiện tại."
+   ],
+   [
+    "HOTP",
+    "HMAC-based OTP – tính duy nhất dựa trên hash của mật khẩu trước đó."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Mật khẩu động thay đổi theo biến số như vị trí, thời gian hoặc cập nhật vật lý (FOB). Chúng thường kết hợp với mật khẩu thường để tạo xác thực hai yếu tố (2FA). Xác thực đa yếu tố (MFA) xuất hiện sớm từ thập niên 80."
+ },
+ {
+  "type": "paragraph",
+  "text": "Xác thực không mật khẩu (Passwordless Authentication) đánh giá tín hiệu nhận diện và rủi ro để bỏ qua mật khẩu. Đặc điểm: dùng khóa xác thực (khóa vật lý, ứng dụng khóa ảo trên smartphone) rồi kích hoạt khóa sinh trắc học. Đây là xu hướng lớn của tương lai; các tập đoàn như Apple, Microsoft, Samsung, Amazon đang phát triển. Hai phương pháp chủ đạo: phone-as-a-token (PHAAT) và mô hình hóa cả xác thực đơn/đa yếu tố mà không dùng mật khẩu."
+ },
+ {
+  "type": "heading",
+  "text": "Xác thực dựa trên Token"
+ },
+ {
+  "type": "paragraph",
+  "text": "Xác thực dựa trên token yêu cầu người dùng phải sở hữu token (you must have them), có thể cần phần cứng bổ sung (đầu đọc), và thường dùng cơ chế challenge/response. Cần lưu ý chi phí và rủi ro tin cậy sai chỗ (ví dụ vụ lộ master key RSA SecureID)."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Loại",
+   "Đặc điểm"
+  ],
+  "rows": [
+   [
+    "Memory Card",
+    "Chỉ lưu mã bảo mật đơn giản (không xử lý dữ liệu); ví dụ thẻ ngân hàng dải từ. Dùng đơn lẻ hoặc kèm PIN. Nhược điểm: cần đầu đọc chuyên dụng (tăng chi phí), mất token + lộ PIN gây truy cập trái phép, bất tiện khi dùng cho truy cập máy tính."
+   ],
+   [
+    "Smart Card",
+    "Có bộ xử lý, bộ nhớ (ROM/EEPROM/RAM), cổng I/O riêng; truy cập có dây hoặc không dây qua đầu đọc; có thể có đồng xử lý mã hóa. Thực thi giao thức xác thực: tĩnh, sinh mật khẩu động, hoặc challenge-response. Có cả dạng USB dongle."
+   ],
+   [
+    "Electronic ID (eID)",
+    "Thẻ thông minh làm căn cước điện tử quốc gia, đã được chính phủ xác minh. Chức năng: ePass (hộ chiếu điện tử), eID (bản ghi danh tính), eSign (lưu private key và chứng chỉ)."
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Xác thực sinh trắc học & Xác thực từ xa"
+ },
+ {
+  "type": "paragraph",
+  "text": "Xác thực sinh trắc học (Biometric Authentication) dựa trên nhận dạng mẫu (pattern recognition), phức tạp và đắt đỏ hơn. Hệ thống sinh trắc học hoạt động qua hai pha: đăng ký (enrollment – tạo mẫu template) và xác minh/định danh (verification/identification – so khớp)."
+ },
+ {
+  "type": "paragraph",
+  "text": "Xác thực đa yếu tố (MFA) dùng nhiều hơn một phương pháp (ví dụ: gõ mật khẩu + nhận mã qua SMS trên điện thoại; thẻ ATM + PIN). Kẻ tấn công phải đánh bại cả hai yếu tố mới xâm phạm được xác thực."
+ },
+ {
+  "type": "paragraph",
+  "text": "Xác thực qua mạng (remote user authentication) đối mặt nhiều mối đe dọa hơn: kẻ nghe lén bắt được mật khẩu; đối thủ phát lại (replay) chuỗi xác thực đã quan sát; tấn công man-in-the-middle. Hệ thống thường dựa trên giao thức challenge-response với ba nhóm: Password Protocol, Token Protocol, Biometric Protocol (tĩnh và động). Cần truyền thông mạng an toàn bằng mật mã."
+ },
+ {
+  "type": "heading",
+  "text": "Xác thực trong IIS"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Phương thức",
+   "Mô tả"
+  ],
+  "rows": [
+   [
+    "Anonymous Authentication",
+    "Không dùng username/password."
+   ],
+   [
+    "Basic Authentication",
+    "Dùng username/password ở dạng plaintext."
+   ],
+   [
+    "Digest Authentication",
+    "Dùng username/password có mã hóa."
+   ],
+   [
+    "Windows Authentication",
+    "Dùng kỹ thuật băm (NTLM hoặc Kerberos) để xác nhận thông tin người dùng."
+   ],
+   [
+    "Client Certificate Mapping",
+    "Server tạo Client Certificate; client phải gửi giấy chứng nhận khi truy cập."
+   ],
+   [
+    "Forms Authentication",
+    "Cho phép user đăng nhập qua một form HTML để chứng thực."
+   ],
+   [
+    "ASP.NET Impersonation",
+    "Chạy ứng dụng ASP.NET dưới ngữ cảnh bảo mật khác với mặc định của ASP.NET."
+   ]
+  ]
+ }
+]

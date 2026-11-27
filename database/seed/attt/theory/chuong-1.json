@@ -1,0 +1,434 @@
+[
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Mục tiêu chương",
+  "text": "• Mô tả các yêu cầu an toàn cốt lõi: tính bí mật, tính toàn vẹn và tính sẵn sàng.\n• Trình bày các loại mối đe dọa, lỗ hổng và tấn công.\n• Tóm tắt các yêu cầu chức năng của an toàn máy tính.\n• Giải thích các nguyên tắc thiết kế an toàn nền tảng.\n• Hiểu về bề mặt tấn công (attack surface) và cây tấn công (attack tree), cùng chiến lược an toàn tổng thể."
+ },
+ {
+  "type": "heading",
+  "text": "Khái niệm an toàn máy tính và bộ ba CIA"
+ },
+ {
+  "type": "paragraph",
+  "text": "An toàn máy tính (Computer Security) là tập hợp các biện pháp và cơ chế kiểm soát nhằm bảo đảm ba thuộc tính cốt lõi – gọi là bộ ba CIA (CIA Triad) – đối với tài sản của hệ thống thông tin, bao gồm phần cứng, phần mềm, firmware và thông tin đang được xử lý, lưu trữ, truyền tải."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Thuộc tính",
+   "Tên đầy đủ",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "Confidentiality (Bí mật)",
+    "Tính bí mật",
+    "Bảo toàn các giới hạn truy cập và tiết lộ thông tin đã được cấp phép; ngăn người không có thẩm quyền đọc/xem thông tin."
+   ],
+   [
+    "Integrity (Toàn vẹn)",
+    "Tính toàn vẹn",
+    "Phòng chống việc sửa đổi hoặc phá hủy thông tin một cách trái phép; bảo đảm thông tin không bị thay đổi sai lệch."
+   ],
+   [
+    "Availability (Sẵn sàng)",
+    "Tính sẵn sàng",
+    "Bảo đảm truy cập và sử dụng thông tin một cách kịp thời và tin cậy; hệ thống luôn hoạt động khi cần."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Ví dụ minh họa – Hệ thống ngân hàng:** Thông tin là số dư tài khoản; phần cứng là máy chủ ATM; phần mềm là ứng dụng Banking; truyền thông là Internet; con người là nhân viên và khách hàng; quy trình là cơ chế xác thực; sản phẩm bảo vệ là tường lửa và hệ thống an ninh. Tất cả phối hợp để bảo đảm: không ai nhìn trộm số dư (C), không ai sửa đổi số tiền (I) và hệ thống luôn hoạt động (A)."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Mở rộng CIA Triad+**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Ngoài ba thuộc tính cốt lõi, mô hình an toàn hiện đại thường bổ sung thêm các mục tiêu quan trọng khác, tạo thành CIA Triad+:"
+ },
+ {
+  "type": "list",
+  "items": [
+   "**Authentication (Xác thực):** Xác minh danh tính của chủ thể trước khi cấp quyền truy cập.",
+   "**Accountability (Khả năng quy trách nhiệm):** Mọi hành động đều có thể truy vết tới một chủ thể cụ thể, phục vụ kiểm toán.",
+   "**Non-repudiation (Chống chối bỏ):** Chủ thể không thể phủ nhận hành động mà họ đã thực hiện."
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Bài tập 1 (trong slide)",
+  "text": "Chọn một hệ thống thông tin (LMS, hệ thống ngân hàng, Facebook). Giả định cần xây dựng một mô hình an toàn để bảo vệ hệ thống đó theo CIA Triad+. Gợi ý: liệt kê các thành phần (con người, phần cứng, phần mềm, quy trình, mạng, dữ liệu); xác định cần bảo vệ theo thuộc tính nào (Integrity, Availability, Confidentiality, Authentication, Accountability); kiểm tra từng thành phần đang được bảo vệ ra sao."
+ },
+ {
+  "type": "heading",
+  "text": "Thuật ngữ cốt lõi (Terminology)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Nắm vững hệ thống thuật ngữ là nền tảng để phân tích mọi tình huống an toàn thông tin. Bảng dưới đây tổng hợp các thuật ngữ quan trọng nhất."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Thuật ngữ",
+   "Định nghĩa"
+  ],
+  "rows": [
+   [
+    "Attack (Tấn công)",
+    "Hành động cố ý hoặc vô ý nhằm gây tổn hại hoặc xâm phạm thông tin và/hoặc các hệ thống hỗ trợ nó."
+   ],
+   [
+    "Threat (Mối đe dọa)",
+    "Một nhóm đối tượng, con người hoặc thực thể đại diện cho mối nguy hiểm tiềm tàng đối với tài sản."
+   ],
+   [
+    "Threat Agent (Tác nhân đe dọa)",
+    "Một thể hiện/thành phần cụ thể của một mối đe dọa tổng quát hơn."
+   ],
+   [
+    "Vulnerability (Lỗ hổng)",
+    "Điểm yếu hoặc sai sót trong hệ thống hay cơ chế bảo vệ, khiến thông tin bị phơi bày trước tấn công."
+   ],
+   [
+    "Risk (Rủi ro)",
+    "Xác suất một mối đe dọa khai thác được một lỗ hổng và gây ra hậu quả có hại."
+   ],
+   [
+    "Subject (Chủ thể)",
+    "Thực thể chủ động tương tác với hệ thống, làm thông tin di chuyển trong hệ thống vì một mục đích."
+   ],
+   [
+    "Object (Đối tượng)",
+    "Thực thể thụ động trong hệ thống, nhận hoặc chứa thông tin."
+   ],
+   [
+    "Access (Truy cập)",
+    "Khả năng của chủ thể/đối tượng sử dụng, thao tác, sửa đổi hoặc tác động lên chủ thể/đối tượng khác."
+   ],
+   [
+    "Asset (Tài sản)",
+    "Nguồn lực của tổ chức cần được bảo vệ."
+   ],
+   [
+    "Control / Safeguard / Countermeasure",
+    "Cơ chế, chính sách hoặc quy trình bảo mật nhằm chống tấn công, giảm rủi ro, khắc phục lỗ hổng."
+   ],
+   [
+    "Exploit (Khai thác)",
+    "Lợi dụng điểm yếu/lỗ hổng trong hệ thống để tấn công."
+   ],
+   [
+    "Exposure (Phơi bày)",
+    "Một thể hiện đơn lẻ của việc bị phơi bày trước nguy cơ tổn hại."
+   ],
+   [
+    "Hacking",
+    "Nghĩa tốt: dùng máy tính/hệ thống vì đam mê; Nghĩa xấu: truy cập trái phép vào máy tính/hệ thống."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Một số thuật ngữ bổ sung về chính sách và mô hình: Security Blueprint (bản thiết kế an ninh – kế hoạch triển khai các biện pháp mới), Security Model (mô hình an ninh – tập hợp các quy tắc cụ thể hiện thực hóa chính sách), Security Posture/Profile (trạng thái an ninh – nhãn tổng quát cho toàn bộ chính sách, quy trình, công nghệ và chương trình an ninh hiện có)."
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Bài tập 2 (trong slide)",
+  "text": "Xét thông tin lưu trên máy tính cá nhân của bạn. Với mỗi thuật ngữ sau, hãy tìm một ví dụ và ghi lại: threat, threat agent, vulnerability, exposure, risk, attack và exploit."
+ },
+ {
+  "type": "heading",
+  "text": "Phân loại mối đe dọa, lỗ hổng và tấn công"
+ },
+ {
+  "type": "paragraph",
+  "text": "**Mối đe dọa (Threats)**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Có khả năng khai thác các lỗ hổng.",
+   "Đại diện cho tổn hại an ninh tiềm tàng."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Lỗ hổng (Vulnerabilities) – hậu quả khi bị khai thác**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "**Corrupted:** mất tính toàn vẹn (loss of integrity).",
+   "**Leaky:** mất tính bí mật (loss of confidentiality).",
+   "**Unavailable / very slow:** mất tính sẵn sàng (loss of availability)."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Tấn công (Attacks – mối đe dọa được hiện thực hóa)**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Là nỗ lực thụ động hoặc chủ động nhằm thay đổi/tác động đến tài nguyên hệ thống.",
+   "Có thể do người bên trong (insider) hoặc bên ngoài (outsider) thực hiện."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Nguồn gốc lỗ hổng bảo mật**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Lỗ hổng bảo mật là một lỗ hổng hoặc điểm yếu – có thể là lỗi thiết kế (design flaw) hoặc lỗi hiện thực (implementation bug) – cho phép kẻ tấn công gây hại cho các bên liên quan của ứng dụng. Ba nguồn chính gồm: phòng thủ yếu (weak defenses), quản lý tài nguyên rủi ro (risky resource management), và tương tác không an toàn giữa các thành phần (insecure interaction between components)."
+ },
+ {
+  "type": "heading",
+  "text": "Phân loại tấn công: Thụ động và Chủ động"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Nhóm",
+   "Loại tấn công",
+   "Mô tả"
+  ],
+  "rows": [
+   [
+    "Thụ động (Passive)",
+    "Release of message contents (Nghe lén nội dung)",
+    "Kẻ tấn công thu được nội dung thông tin trong quá trình truyền tải mà không làm thay đổi dữ liệu."
+   ],
+   [
+    "Thụ động (Passive)",
+    "Traffic analysis (Phân tích lưu lượng)",
+    "Xác định vị trí, danh tính các bên liên lạc; quan sát tần suất và độ dài thông điệp dù nội dung đã mã hóa."
+   ],
+   [
+    "Chủ động (Active)",
+    "Masquerade (Giả mạo)",
+    "Một thực thể giả danh một thực thể khác; thường kèm theo một dạng tấn công chủ động khác."
+   ],
+   [
+    "Chủ động (Active)",
+    "Replay (Phát lại)",
+    "Thu thập thụ động một đơn vị dữ liệu rồi phát lại để tạo ra hiệu ứng trái phép (ví dụ lặp lại lệnh chuyển tiền)."
+   ],
+   [
+    "Chủ động (Active)",
+    "Modification of messages (Sửa đổi thông điệp)",
+    "Thay đổi một phần thông điệp hợp lệ, hoặc làm trễ/sắp xếp lại thông điệp để tạo hiệu ứng trái phép."
+   ],
+   [
+    "Chủ động (Active)",
+    "Denial of Service (DoS) (Từ chối dịch vụ)",
+    "Ngăn cản hoặc cản trở việc sử dụng/quản lý bình thường các phương tiện truyền thông."
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Phân biệt cốt lõi",
+  "text": "**Tấn công thụ động** khó phát hiện nhưng có thể phòng ngừa (bằng mã hóa). Trọng tâm là **ngăn ngừa.**\n**Tấn công chủ động** khó ngăn ngừa tuyệt đối nhưng có thể phát hiện và khôi phục. Trọng tâm là **phát hiện và phục hồi.**"
+ },
+ {
+  "type": "heading",
+  "text": "Bề mặt tấn công và Vector tấn công"
+ },
+ {
+  "type": "paragraph",
+  "text": "Bề mặt tấn công (attack surface) là tập hợp tất cả các điểm – hay vector tấn công – nơi một người dùng trái phép có thể truy cập hệ thống và trích xuất dữ liệu. Bề mặt tấn công càng nhỏ thì càng dễ bảo vệ. Tổ chức cần liên tục giám sát bề mặt tấn công để nhận diện và chặn các mối đe dọa càng nhanh càng tốt, đồng thời tối thiểu hóa diện tích bề mặt để giảm rủi ro."
+ },
+ {
+  "type": "paragraph",
+  "text": "Vector tấn công (attack vector) là phương pháp mà tội phạm mạng dùng để truy cập trái phép hoặc xâm phạm tài khoản/hệ thống. Các vector phổ biến:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Vector",
+   "Mô tả"
+  ],
+  "rows": [
+   [
+    "Phishing",
+    "Thông điệp lừa đảo chứa liên kết/tệp đính kèm độc hại, dẫn tới đánh cắp mật khẩu hoặc dữ liệu."
+   ],
+   [
+    "Malware",
+    "Mã độc như ransomware, Trojan, virus. Rủi ro tăng theo độ mở rộng của bề mặt tấn công."
+   ],
+   [
+    "Compromised passwords",
+    "Người dùng dùng mật khẩu yếu hoặc tái sử dụng mật khẩu trên nhiều tài khoản."
+   ],
+   [
+    "Encryption issues",
+    "Mã hóa kém/yếu có thể bị chặn bắt để đọc thông điệp gốc."
+   ],
+   [
+    "Unpatched software",
+    "Phần mềm chưa vá tạo ra 'cửa mở' vào mạng và tài nguyên của tổ chức."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Giảm thiểu bề mặt tấn công (Attack Surface Reduction)**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "**Zero-trust:** chỉ đúng người có đúng mức quyền truy cập đúng tài nguyên vào đúng thời điểm.",
+   "**Loại bỏ phức tạp:** sự phức tạp không cần thiết dẫn tới quản lý kém và sai sót chính sách.",
+   "**Quét lỗ hổng:** nhận diện lỗ hổng và cách các điểm cuối có thể bị khai thác.",
+   "**Phân đoạn mạng (Segmentation):** thêm rào chắn như tường lửa để thu nhỏ bề mặt tấn công.",
+   "**Đào tạo nhân viên:** tuyến phòng thủ đầu tiên, cần nhận biết dấu hiệu phishing và tấn công phi kỹ thuật (social engineering)."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Cây tấn công (Attack Tree)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Cây tấn công là sơ đồ khái niệm mô tả một tài sản/mục tiêu có thể bị tấn công như thế nào. Nó được dùng để biểu diễn các mối đe dọa và các đường tấn công khả dĩ. Bốn ứng dụng của cây tấn công trong kiểm thử an toàn ứng dụng:"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Phát hiện lỗ hổng trước các tấn công nhiều bước trong mạng và thiết kế ứng dụng.",
+   "Biểu diễn chi phí cho từng đường đi trên cây.",
+   "Cải thiện hiệu quả của chiến lược kiểm thử.",
+   "Đánh giá chi phí và hiệu quả của các biện pháp phòng thủ tiềm năng."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Chiến lược an toàn máy tính"
+ },
+ {
+  "type": "paragraph",
+  "text": "Người bảo vệ cần thực hiện bốn hoạt động: Phòng ngừa (Prevention), Phát hiện (Detection), Phản ứng (Response), Khôi phục & khắc phục (Recovery and remediation). Cần phân biệt Chính sách (what – làm gì) với Cơ chế (how – làm thế nào)."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Thành phần chiến lược",
+   "Nội dung"
+  ],
+  "rows": [
+   [
+    "Specification / Policy",
+    "Sơ đồ an ninh cần làm gì? (xác định mục tiêu)."
+   ],
+   [
+    "Implementation / Mechanisms",
+    "Thực hiện bằng cách nào? Gồm: Prevention, Detection, Response, Recovery."
+   ],
+   [
+    "Correctness / Assurance",
+    "Nó có thực sự hoạt động không? Assurance là mức độ tin cậy; Evaluation là quá trình kiểm tra sản phẩm/hệ thống theo các tiêu chí nhất định."
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Yêu cầu an toàn (Security Requirements)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Các biện pháp đối phó được dùng để giảm lỗ hổng và xử lý mối đe dọa đối với tài sản hệ thống, bao gồm các nhóm yêu cầu:"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Access Control; Awareness and Training; Audit and Accountability.",
+   "Certification, Accreditation & Security Assessments; Configuration Management; Contingency Planning.",
+   "Identification and Authentication; Incident Response; Maintenance.",
+   "Media/Physical/Environmental/System and Communications Protection.",
+   "Planning; Personnel Security; Risk Assessment; Systems and Services Acquisition; System and Information Integrity."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Các nguyên tắc thiết kế an toàn nền tảng"
+ },
+ {
+  "type": "paragraph",
+  "text": "Có thể giảm lỗ hổng bằng cách tuân thủ các nguyên tắc thiết kế cơ bản cho hệ thống an toàn: Economy of mechanism, Fail-safe defaults, Complete mediation, Open design, Separation of privilege, Least privilege, Least common mechanism, Psychological acceptability, Isolation, Encapsulation, Modularity, Layering, Least surprise."
+ },
+ {
+  "type": "paragraph",
+  "text": "**10 nguyên tắc thiết kế bảo mật (phiên bản thực hành)**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "#",
+   "Nguyên tắc (EN)",
+   "Ý nghĩa (VN)"
+  ],
+  "rows": [
+   [
+    "1",
+    "Minimise attack surface area",
+    "Giảm thiểu vector tấn công vào hệ thống."
+   ],
+   [
+    "2",
+    "Establish secure defaults",
+    "Thiết lập cơ chế mặc định an toàn."
+   ],
+   [
+    "3",
+    "Least Privilege",
+    "Nguyên tắc đặc quyền tối thiểu."
+   ],
+   [
+    "4",
+    "Defence in depth",
+    "Bảo mật theo chiều sâu, nhiều lớp."
+   ],
+   [
+    "5",
+    "Fail Securely",
+    "Xử lý thất bại một cách an toàn."
+   ],
+   [
+    "6",
+    "Don't trust services",
+    "Không tin tưởng tuyệt đối vào dịch vụ."
+   ],
+   [
+    "7",
+    "Separation of duties",
+    "Tách biệt về nhiệm vụ."
+   ],
+   [
+    "8",
+    "Avoid security by obscurity",
+    "Tránh bảo mật bằng việc che giấu."
+   ],
+   [
+    "9",
+    "Keep security simple",
+    "Giữ bảo mật một cách đơn giản."
+   ],
+   [
+    "10",
+    "Fix security issues correctly",
+    "Vá lỗ hổng bảo mật một cách đúng đắn."
+   ]
+  ]
+ }
+]

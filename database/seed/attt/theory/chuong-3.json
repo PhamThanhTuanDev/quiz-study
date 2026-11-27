@@ -1,0 +1,323 @@
+[
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Mục tiêu chương",
+  "text": "• Giới thiệu hệ điều hành (HĐH) và an toàn HĐH; lập kế hoạch an ninh hệ thống.\n• Các thành phần của môi trường an ninh HĐH; các lỗ hổng của HĐH.\n• Làm cho HĐH an toàn; làm cứng HĐH (OS Hardening).\n• An toàn ảo hóa (Virtualization Security)."
+ },
+ {
+  "type": "heading",
+  "text": "Tổng quan hệ điều hành"
+ },
+ {
+  "type": "paragraph",
+  "text": "Hệ điều hành là tập hợp các chương trình cho phép người dùng vận hành phần cứng máy tính, được tổ chức theo ba lớp: lớp trong cùng là phần cứng; lớp giữa là hệ điều hành; lớp ngoài là các phần mềm khác nhau. Các chức năng chính của HĐH:"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Đa nhiệm, đa chia sẻ (multitasking, multisharing); quản lý tài nguyên máy tính.",
+   "Điều khiển luồng hoạt động; cung cấp giao diện người dùng.",
+   "Quản trị hành động và tài khoản người dùng; chạy tiện ích và chương trình.",
+   "Thực thi các biện pháp bảo mật; lập lịch công việc; cấu hình HĐH và phần cứng."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Cơ sở tính toán tin cậy (Trusted Computing Base – TCB)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Vì sao cần tin tưởng HĐH? Vì nó là một Trusted Computing Base (TCB). Một TCB cần đáp ứng ba yêu cầu: Tamper-proof (chống giả mạo/can thiệp), Complete mediation (trung gian hoàn toàn – kiểm soát mọi truy cập), và Correct (đúng đắn)."
+ },
+ {
+  "type": "paragraph",
+  "text": "TCB là tập hợp các thành phần (phần cứng, phần mềm, con người) mà bạn tin tưởng giao phó bí mật. Khi bạn gõ mật khẩu trên bàn phím, bạn đang tin tưởng: nhà sản xuất bàn phím, nhà sản xuất máy tính, hệ điều hành, thư viện mật khẩu, và ứng dụng đang kiểm tra mật khẩu. TCB kiểm soát truy cập tới các tài nguyên được bảo vệ: xác lập nguồn gốc của yêu cầu (bằng xác thực), thực hiện phân quyền/kiểm soát truy cập, và hỗ trợ nhiều chính sách khác nhau."
+ },
+ {
+  "type": "heading",
+  "text": "Các thành phần của môi trường an ninh HĐH"
+ },
+ {
+  "type": "paragraph",
+  "text": "Một HĐH bị xâm phạm có thể làm xâm phạm cả môi trường cơ sở dữ liệu. Mô hình ẩn dụ: tòa nhà ngân hàng (HĐH) – két sắt (CSDL) – tiền (dữ liệu). Ba thành phần chính được dùng làm điểm truy cập:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Thành phần",
+   "Vai trò & mối đe dọa"
+  ],
+  "rows": [
+   [
+    "Services (Dịch vụ)",
+    "Thành phần chính; dùng để truy cập HĐH và tính năng. Gồm: xác thực người dùng, truy cập từ xa, tác vụ quản trị, chính sách mật khẩu."
+   ],
+   [
+    "Files (Tệp tin)",
+    "Mối đe dọa: quyền tệp (file permission), chia sẻ tệp. Tệp phải được bảo vệ khỏi đọc/ghi trái phép; bảo vệ tệp là bảo vệ dữ liệu."
+   ],
+   [
+    "Memory (Bộ nhớ)",
+    "Bộ nhớ phần cứng có thể bị hỏng bởi phần mềm viết kém, gây hại toàn vẹn dữ liệu. Giải pháp: ngừng dùng chương trình hoặc áp bản vá (service patch)."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Quyền tệp (File Permissions)**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Hệ điều hành",
+   "Cơ chế quyền"
+  ],
+  "rows": [
+   [
+    "Windows",
+    "Thay đổi quyền ở tab Security trong hộp thoại Properties của tệp. Allow = cấp quyền; Deny = thu hồi."
+   ],
+   [
+    "UNIX/Linux",
+    "Ba nhóm quyền: owner (chủ sở hữu), group (nhóm của chủ), others (người khác). Mỗi nhóm gồm rwx (r=đọc, w=ghi, x=thực thi). Dùng lệnh CHMOD để đổi quyền."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Truyền tệp (File Transfer) & Chia sẻ tệp**"
+ },
+ {
+  "type": "paragraph",
+  "text": "FTP (File Transfer Protocol) truyền username/password ở dạng plaintext, không dùng được tài khoản root, và có Anonymous FTP (đăng nhập không cần xác thực). Thực hành tốt: dùng Secure FTP; tạo hai thư mục (một cho upload chỉ quyền ghi, một cho download chỉ quyền đọc); dùng tài khoản giới hạn quyền; ghi log và quét hoạt động FTP; chỉ cho phép thao tác được ủy quyền."
+ },
+ {
+  "type": "paragraph",
+  "text": "Chia sẻ tệp (đặc biệt qua chương trình Peer-to-peer) dẫn tới rủi ro: mã độc, adware/spyware, vi phạm quyền riêng tư và bí mật, nội dung khiêu dâm, và vấn đề bản quyền."
+ },
+ {
+  "type": "heading",
+  "text": "Phương thức xác thực & phân quyền trong HĐH"
+ },
+ {
+  "type": "paragraph",
+  "text": "Xác thực (Authentication) kiểm chứng quyền truy cập của người dùng vào HĐH. Có xác thực vật lý (thẻ từ, sinh trắc học) và xác thực số (digital). Một số cơ chế xác thực tiêu biểu:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Cơ chế",
+   "Đặc điểm"
+  ],
+  "rows": [
+   [
+    "Digital certificate",
+    "Nhận diện và xác minh người giữ chứng chỉ."
+   ],
+   [
+    "Digital token",
+    "Thiết bị điện tử nhỏ hiển thị con số duy nhất, mỗi lần dùng một mật khẩu khác nhau."
+   ],
+   [
+    "Digital/Smart card",
+    "Giống thẻ tín dụng nhưng dùng mạch điện tử thay dải từ; lưu thông tin định danh người dùng."
+   ],
+   [
+    "Kerberos",
+    "Do MIT phát triển; dùng vé (ticket) để xác thực."
+   ],
+   [
+    "LDAP",
+    "Do ĐH Michigan phát triển; CSDL thư mục tập trung lưu user, password, danh bạ, khóa bảo mật; đọc hiệu quả nhưng không hợp với dữ liệu thay đổi thường xuyên."
+   ],
+   [
+    "NTLM",
+    "Của Microsoft; dùng giao thức challenge/response."
+   ],
+   [
+    "PKI",
+    "Người dùng giữ private key, bên xác thực giữ public key; mã hóa/giải mã bằng cả hai khóa."
+   ],
+   [
+    "RADIUS",
+    "Thiết bị mạng dùng để xác thực tập trung."
+   ],
+   [
+    "SSL",
+    "Thông tin xác thực truyền qua mạng ở dạng mã hóa."
+   ],
+   [
+    "SRP (Secure Remote Password)",
+    "Mật khẩu không lưu cục bộ; chống brute force và dictionary attack."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Phân quyền (Authorization) là quá trình quyết định người dùng có được phép thực hiện chức năng họ yêu cầu hay không. Phân quyền chỉ được thực hiện sau khi người dùng đã được xác thực, và xử lý các đặc quyền (privileges) và quyền (rights)."
+ },
+ {
+  "type": "heading",
+  "text": "Quản trị người dùng & Chính sách mật khẩu"
+ },
+ {
+  "type": "paragraph",
+  "text": "**Quản trị người dùng (User Administration) – thực hành tốt**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Dùng quy ước đặt tên nhất quán; luôn cấp mật khẩu và buộc đổi ở lần đăng nhập đầu.",
+   "Bảo vệ mật khẩu; không dùng mật khẩu mặc định; tạo hệ thống tệp riêng cho người dùng.",
+   "Giáo dục người dùng cách chọn mật khẩu; khóa tài khoản không dùng; cấp quyền theo từng host.",
+   "Không cấp quyền cho mọi máy; dùng ssh, scp, Secure FTP; cô lập hệ thống sau khi bị xâm phạm; kiểm toán ngẫu nhiên."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Chính sách mật khẩu (Password Policies)**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Mật khẩu là tuyến phòng thủ đầu tiên. Tấn công từ điển (dictionary attack) thử các hoán vị của từ trong từ điển. Chính sách mật khẩu tốt phải phù hợp với sứ mệnh công ty và được thực thi ở mọi cấp. Thực hành tốt gồm: password aging (hạn dùng), password reuse/history (chống dùng lại), password encryption (mã hóa), lưu trữ & bảo vệ, độ phức tạp (complexity), giới hạn số lần đăng nhập (logon retries), và Single Sign-On (đăng nhập một lần, truy cập nhiều hệ thống)."
+ },
+ {
+  "type": "heading",
+  "text": "Lỗ hổng của hệ điều hành"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Windows – lỗ hổng hàng đầu",
+   "UNIX – lỗ hổng hàng đầu"
+  ],
+  "rows": [
+   [
+    "IIS (Internet Information Service)",
+    "BIND Domain Name System"
+   ],
+   [
+    "Microsoft SQL Server",
+    "Remote Procedure Call (RPC)"
+   ],
+   [
+    "Windows Authentication",
+    "Apache Web Server"
+   ],
+   [
+    "Internet Explorer (IE)",
+    "Tài khoản xác thực không/yếu mật khẩu"
+   ],
+   [
+    "Windows Remote Access Services",
+    "Dịch vụ truyền clear text"
+   ],
+   [
+    "MDAC (Data Access Components)",
+    "Sendmail"
+   ],
+   [
+    "Windows Scripting Host (WSH)",
+    "SNMP"
+   ],
+   [
+    "Outlook / Outlook Express",
+    "Secure Shell (SSH)"
+   ],
+   [
+    "Windows P2P File Sharing",
+    "Cấu hình sai NIS/NFS"
+   ],
+   [
+    "SNMP",
+    "Open SSL"
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Làm an toàn & Làm cứng hệ điều hành (OS Hardening)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Các bước cơ bản để làm an toàn một HĐH:"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Cài đặt và vá (patch) hệ điều hành.",
+   "Làm cứng và cấu hình HĐH: loại bỏ dịch vụ/ứng dụng/giao thức không cần thiết; cấu hình user, group, permission; cấu hình kiểm soát tài nguyên.",
+   "Cài và cấu hình các biện pháp kiểm soát bổ sung: antivirus, host-based firewall, IDS khi cần.",
+   "Kiểm thử an toàn của HĐH cơ sở để bảo đảm đáp ứng nhu cầu an ninh."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Làm cứng (Hardening) là cố gắng khiến HĐH 'không thể xuyên thủng'. Một hệ thống đã làm cứng nên chỉ phục vụ đúng một mục đích (Web Server, hoặc DNS, hoặc Exchange...) và không gì khác, vì hệ thống đa chức năng rất khó làm cứng đúng cách."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Làm cứng Windows**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "**Tối thiểu:** vô hiệu hóa dịch vụ không cần thiết (ví dụ RPC); gỡ bỏ các executable và registry entry không cần; áp quyền hạn chế phù hợp lên tệp, dịch vụ, endpoint và registry (ví dụ chặn chạy CMD.EXE dưới quyền Local System – một backdoor kinh điển).",
+   "**Tối đa:** điều chỉnh retransmission của SYN-ACK để chống SYN flood; giới hạn số lần TCP truyền lại; tắt IRDP; tắt Telnet, UPnP Device Host, IIS, tài khoản Guest; dùng Local Security Policy; tắt File and Print Sharing, Remote Assistance/Remote Desktop; dùng hệ tệp NTFS; tắt auto-login."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Làm cứng Linux**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "Mã hóa truyền thông dữ liệu; tránh FTP, Telnet, Rlogin/RSH; tối thiểu hóa phần mềm để giảm lỗ hổng.",
+   "Mỗi hệ thống/VM chỉ một dịch vụ mạng; cập nhật kernel và phần mềm; dùng Linux Security Extensions (SELinux).",
+   "Chính sách mật khẩu (policy, aging, không để trống); khóa tài khoản sau nhiều lần đăng nhập sai; không có tài khoản non-root nào có UID=0; vô hiệu hóa đăng nhập root.",
+   "Tắt dịch vụ không cần; tìm cổng đang lắng nghe; cấu hình iptables và TCPWrappers; làm cứng /etc/sysctl.conf; phân vùng đĩa riêng; disk quota; tắt IPv6; tắt SUID/SGID không cần; logging & auditing; làm an toàn OpenSSH; cài IDS; tắt thiết bị USB/firewire/thunderbolt."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "An toàn ảo hóa (Virtualization Security)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Máy ảo (VM) là một hiện thực phần mềm của một máy, thực thi chương trình như máy vật lý. Một VM có thể hỗ trợ từng tiến trình riêng hoặc cả một hệ thống hoàn chỉnh tùy theo mức trừu tượng. Ảo hóa là công nghệ cho phép chạy hai hoặc nhiều HĐH song song trên một PC hoặc bộ điều khiển nhúng."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Khía cạnh",
+   "Nội dung"
+  ],
+  "rows": [
+   [
+    "Kiến trúc",
+    "Loại dựa trên host OS (VMware, MS Virtual) có nhiều hệ lụy bảo mật hơn do phụ thuộc HĐH nền; loại giao tiếp trực tiếp với phần cứng (bare-metal) ít phụ thuộc hơn. Thin Virtualization giảm kích thước, bề mặt tấn công nhỏ hơn, ít giao diện bị khai thác và ít mối đe dọa malware."
+   ],
+   [
+    "Lợi ích bảo mật",
+    "Trừu tượng hóa & cô lập (isolation); điều tra số (forensics) tốt hơn và phục hồi nhanh hơn sau tấn công; vá an toàn và hiệu quả hơn; thiết bị bảo mật tiết kiệm chi phí hơn."
+   ],
+   [
+    "Vấn đề/Rủi ro",
+    "VM Sprawl (bùng nổ số lượng VM); tính di động (mobility); xâm nhập/sửa đổi hypervisor; truyền thông giữa VM; tấn công từ chối dịch vụ (DoS)."
+   ],
+   [
+    "Mối quan tâm quản lý",
+    "Giám sát & trách nhiệm; vá và bảo trì; khả năng nhìn thấy & tuân thủ; VM sprawl; quản lý virtual appliance."
+   ]
+  ]
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Bài tập Chương 3",
+  "text": "**BT1:** Một công ty có server Linux chạy website bán hàng, đang bật SSH, FTP, MySQL, Apache, SMB. Tài khoản admin dùng mật khẩu 'admin123'. Thư mục upload ảnh sản phẩm có quyền 777. Hãy chỉ ra ít nhất 5 rủi ro bảo mật.\n**Gợi ý trả lời BT1:** (1) FTP truyền plaintext, dễ bị nghe lén; (2) mật khẩu admin quá yếu, dễ bị brute force/dictionary; (3) quyền 777 cho thư mục upload cho phép ghi/thực thi tùy ý – nguy cơ upload web shell; (4) chạy quá nhiều dịch vụ không cần (SMB, FTP) làm tăng bề mặt tấn công; (5) thiếu làm cứng/cập nhật – các dịch vụ chưa vá dễ bị khai thác.\n**BT2:** Sinh viên nhận email: 'Tài khoản sinh viên của bạn sắp bị khóa. Vui lòng đăng nhập tại link bên dưới để xác minh.' Link dẫn tới website giả, nhiều sinh viên nhập username/password.\n• **Đây là tấn công gì?** Phishing (lừa đảo giả mạo).\n• **Authentication bị ảnh hưởng ra sao?** Kẻ tấn công chiếm được thông tin xác thực (credential) hợp lệ, vượt qua cơ chế xác thực như người dùng thật.\n• **Hacker có thể làm gì?** Đăng nhập chiếm tài khoản, đọc dữ liệu cá nhân, mạo danh, lan truyền phishing tới người khác, thay đổi thông tin.\n• **MFA giúp gì?** Dù lộ mật khẩu, kẻ tấn công vẫn thiếu yếu tố thứ hai (OTP/sinh trắc học), nên khó chiếm tài khoản.\n• **Dấu hiệu email giả:** tạo cảm giác khẩn cấp, địa chỉ/tên miền lạ, link không khớp tổ chức, lỗi chính tả, yêu cầu nhập thông tin nhạy cảm."
+ }
+]

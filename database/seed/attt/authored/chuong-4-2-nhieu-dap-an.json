@@ -1,0 +1,142 @@
+{
+ "$comment": "Câu chọn nhiều đáp án (D-059) Claude tự soạn từ slide và tài liệu bổ sung; loại câu nhieu-dap-an để đề thi thử có phần riêng.",
+ "chapter": 5,
+ "questions": [
+  {
+   "ref": "c42-m01",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Quyền nào có trong danh sách quyền truy cập (access rights) của slide?",
+   "options": [
+    "Read",
+    "Execute",
+    "Search",
+    "Compress"
+   ],
+   "answer": "ABC",
+   "reason": "Danh sách: Read, Write, Execute, Delete, Create, Search.",
+   "hint": "Một phương án là thao tác trên dữ liệu chứ không phải quyền."
+  },
+  {
+   "ref": "c42-m02",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về ACL và Capability list?",
+   "options": [
+    "ACL là một cột của ACM, gắn với object",
+    "Capability list là một hàng của ACM, gắn với subject",
+    "Windows NT hiện thực kiểm soát truy cập bằng ACL",
+    "ACL giúp trả lời nhanh 'một subject truy cập được những gì'"
+   ],
+   "answer": "ABC",
+   "reason": "ACL theo object: dễ biết ai có quyền gì trên một đối tượng, khó biết một subject truy cập được những gì (việc đó dễ với C-list).",
+   "hint": "ACL đọc theo cột (đối tượng), C-list đọc theo hàng (chủ thể)."
+  },
+  {
+   "ref": "c42-m03",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Đặc điểm nào là của DAC (Discretionary Access Control)?",
+   "options": [
+    "Chủ sở hữu tài nguyên tự quyết định chia sẻ",
+    "Không kiểm soát được việc người được chia sẻ chia sẻ tiếp",
+    "Quyền do chính sách toàn hệ thống của admin quyết định hoàn toàn",
+    "Dùng nhãn phân loại Top Secret / Secret"
+   ],
+   "answer": "AB",
+   "reason": "DAC: chủ sở hữu tự quyết; vấn đề là không kiểm soát được lan truyền tiếp. Chính sách toàn hệ thống và nhãn phân loại là đặc điểm của MAC.",
+   "hint": "Discretionary = tuỳ ý (của chủ sở hữu)."
+  },
+  {
+   "ref": "c42-m04",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về MAC (Mandatory Access Control)?",
+   "options": [
+    "Hiện thực bằng nhãn (sensitivity level, compartment)",
+    "Quyền do chính sách an ninh toàn hệ thống quyết định",
+    "Phù hợp cơ quan quân sự / tình báo",
+    "Người tạo tài nguyên toàn quyền cấp quyền cho người khác"
+   ],
+   "answer": "ABC",
+   "reason": "MAC không cho người dùng toàn quyền với tài nguyên họ tạo; TCB gắn nhãn cho user và object rồi kiểm tra.",
+   "hint": "Mandatory = bắt buộc (theo hệ thống)."
+  },
+  {
+   "ref": "c42-m05",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Nhãn L = (TS, {nuclear, chemical}). Những nhãn nào bị L THỐNG TRỊ (L dominates)?",
+   "options": [
+    "(S, {nuclear})",
+    "(TS, {chemical})",
+    "(S, {nuclear, chemical})",
+    "(S, {conventional})",
+    "(TS, {nuclear, conventional})"
+   ],
+   "answer": "ABC",
+   "reason": "L thống trị L' khi cấp của L ≥ cấp của L' VÀ tập compartment của L chứa tập của L'. {conventional} không nằm trong {nuclear, chemical}.",
+   "hint": "Kiểm tra hai điều kiện: cấp độ và tập con compartment."
+  },
+  {
+   "ref": "c42-m06",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Kỹ thuật tổng hợp (aggregation) nào giúp giảm gánh nặng quản trị kiểm soát truy cập?",
+   "options": [
+    "User groups (nhóm)",
+    "Roles (vai trò)",
+    "Data type (kiểu dữ liệu)",
+    "Cấp ACL riêng cho từng người trên từng tệp"
+   ],
+   "answer": "ABC",
+   "reason": "Gom quyền theo nhóm, vai trò, kiểu dữ liệu… thay vì quản lý từng ô của ma trận.",
+   "hint": "Một phương án làm ma trận càng to và khó quản lý."
+  },
+  {
+   "ref": "c42-m07",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về Reference Monitor?",
+   "options": [
+    "Quyết định cấp hoặc từ chối mỗi yêu cầu truy cập",
+    "Cần complete mediation: mọi truy cập đều phải qua kiểm tra",
+    "Chỉ kiểm tra lần truy cập đầu tiên rồi bỏ qua các lần sau",
+    "Là tên khác của tường lửa phần cứng"
+   ],
+   "answer": "AB",
+   "reason": "Reference monitor xác nhận tính hợp lệ của yêu cầu và trả về quyết định; complete mediation là điều kiện thiết yếu.",
+   "hint": "Complete = không bỏ sót lần nào."
+  },
+  {
+   "ref": "c42-m08",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Thư mục /home/joe có quyền 705 (drwx---r-x); jenny thuộc others. Jenny làm được gì?",
+   "options": [
+    "cd /home/joe",
+    "ls -la /home/joe",
+    "touch /home/joe/jenny.txt",
+    "Xoá tệp test.txt trong /home/joe"
+   ],
+   "answer": "AB",
+   "reason": "Others = 5 = r-x: đi qua (x) và liệt kê (r) được; tạo / xoá tệp cần w nên bị từ chối.",
+   "hint": "5 = 4 + 1 = r + x, không có w."
+  },
+  {
+   "ref": "c42-m09",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Phát biểu nào ĐÚNG về RBAC, Rule-Based và ABAC?",
+   "options": [
+    "RBAC cấp quyền theo vai trò / vị trí công việc",
+    "ABAC dựa trên thuộc tính của chủ thể, tài nguyên và môi trường",
+    "Rule-Based: quản trị viên định nghĩa các quy tắc chi phối truy cập",
+    "RBAC để người dùng tự đặt quyền cho từng tệp của mình"
+   ],
+   "answer": "ABC",
+   "reason": "Người dùng tự đặt quyền cho tệp của mình là DAC, không phải RBAC.",
+   "hint": "Phương án sai mô tả một mô hình khác đã học."
+  }
+ ]
+}

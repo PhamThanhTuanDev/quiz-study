@@ -1,0 +1,512 @@
+[
+ {
+  "title": "Thư mục và tệp",
+  "entries": [
+   {
+    "term": "pwd",
+    "description": "In đường dẫn thư mục đang đứng (print working directory)."
+   },
+   {
+    "term": "ls",
+    "description": "Liệt kê tệp và thư mục; mặc định ẩn các mục bắt đầu bằng dấu chấm."
+   },
+   {
+    "term": "ls -la",
+    "description": "`-l` hiện chi tiết (quyền, chủ, nhóm, kích thước, thời gian), `-a` hiện cả mục ẩn.",
+    "example": "ls -la /home"
+   },
+   {
+    "term": "ls -ld <thư_mục>",
+    "description": "Xem quyền và chủ của **chính thư mục**, không liệt kê bên trong.",
+    "example": "ls -ld /home/joe"
+   },
+   {
+    "term": "cd",
+    "description": "Chuyển thư mục: `cd ..` lên thư mục cha, `cd ~` về home, `cd -` quay lại thư mục trước.",
+    "example": "cd /usr/share/nmap/scripts"
+   },
+   {
+    "term": "mkdir -p",
+    "description": "Tạo thư mục; `-p` tạo luôn các thư mục cha còn thiếu.",
+    "example": "mkdir -p lab1/src"
+   },
+   {
+    "term": "touch",
+    "description": "Tạo tệp rỗng nếu chưa có; có rồi thì cập nhật thời gian sửa.",
+    "example": "touch badfile"
+   },
+   {
+    "term": "cat",
+    "description": "In nội dung tệp văn bản ra màn hình.",
+    "example": "cat stack.c"
+   },
+   {
+    "term": "cp / cp -r",
+    "description": "Sao chép tệp; `-r` sao chép cả thư mục và nội dung.",
+    "example": "cp -r src backup"
+   },
+   {
+    "term": "mv",
+    "description": "Di chuyển hoặc đổi tên tệp / thư mục.",
+    "example": "mv a.txt b.txt"
+   },
+   {
+    "term": "rm / rm -r",
+    "description": "Xoá tệp; `-r` xoá đệ quy cả cây thư mục, thường không khôi phục được.",
+    "example": "rm -r lab1"
+   },
+   {
+    "term": "rmdir",
+    "description": "Xoá thư mục **rỗng**; còn nội dung thì báo lỗi."
+   },
+   {
+    "term": "nano",
+    "description": "Trình soạn thảo trong Terminal: Ctrl+O lưu, Ctrl+X thoát.",
+    "example": "nano hello.c"
+   },
+   {
+    "term": "grep",
+    "description": "Tìm dòng chứa mẫu; `-i` không phân biệt hoa thường, `-r` tìm trong cả thư mục.",
+    "example": "grep -i password config.txt"
+   },
+   {
+    "term": "find <nơi> -name <mẫu>",
+    "description": "Tìm tệp / thư mục theo tên trong một phạm vi.",
+    "example": "find ~ -name \"*.c\""
+   },
+   {
+    "term": "echo ... > tệp",
+    "description": "Ghi chuỗi vào tệp, **ghi đè** nội dung cũ.",
+    "example": "echo hello > a.txt"
+   },
+   {
+    "term": ">>",
+    "description": "Ghi **nối thêm** đầu ra vào cuối tệp, không xoá nội dung cũ.",
+    "example": "echo world >> a.txt"
+   },
+   {
+    "term": "|",
+    "description": "Pipe: đầu ra lệnh trước thành đầu vào lệnh sau.",
+    "example": "ps aux | grep python"
+   },
+   {
+    "term": "&",
+    "description": "Chạy lệnh ở nền, trả lại dấu nhắc ngay.",
+    "example": "python3 -m http.server 8080 &"
+   },
+   {
+    "term": "./<chương_trình>",
+    "description": "Chạy chương trình nằm trong thư mục hiện hành.",
+    "example": "./hello"
+   },
+   {
+    "term": "clear / Ctrl+L",
+    "description": "Dọn màn hình Terminal; không xoá tệp hay lịch sử lệnh."
+   },
+   {
+    "term": "history",
+    "description": "Xem các lệnh đã gõ (vì vậy không gõ mật khẩu trực tiếp vào lệnh)."
+   },
+   {
+    "term": "man <lệnh>",
+    "description": "Mở trang hướng dẫn của lệnh; nhấn q để thoát.",
+    "example": "man nmap"
+   }
+  ]
+ },
+ {
+  "title": "Tài khoản, quyền và tiến trình",
+  "entries": [
+   {
+    "term": "sudo <lệnh>",
+    "description": "Chạy một lệnh với quyền quản trị; chỉ dùng khi tác vụ cần.",
+    "example": "sudo apt update"
+   },
+   {
+    "term": "su - <user>",
+    "description": "Chuyển sang phiên đăng nhập của user khác; dấu `-` nạp môi trường đăng nhập của họ.",
+    "example": "su - jenny"
+   },
+   {
+    "term": "whoami",
+    "description": "In tên user hiện tại."
+   },
+   {
+    "term": "id <user>",
+    "description": "Hiện UID, GID và các nhóm của tài khoản.",
+    "example": "id jenny"
+   },
+   {
+    "term": "getent group / passwd",
+    "description": "Tra bản ghi nhóm / tài khoản của hệ thống (không hiện mật khẩu).",
+    "example": "getent group HR"
+   },
+   {
+    "term": "groupadd",
+    "description": "Tạo nhóm mới (cần sudo).",
+    "example": "sudo groupadd HR"
+   },
+   {
+    "term": "adduser",
+    "description": "Tạo tài khoản theo kiểu hỏi đáp (đặt mật khẩu, thông tin).",
+    "example": "sudo adduser jenny"
+   },
+   {
+    "term": "usermod -aG <nhóm> <user>",
+    "description": "Thêm user vào nhóm phụ; `-a` (append) giữ các nhóm phụ đang có, thiếu `-a` sẽ bị thay hết.",
+    "example": "sudo usermod -aG HR jenny"
+   },
+   {
+    "term": "chmod (dạng số)",
+    "description": "Đặt quyền bằng 3 chữ số owner/group/others, mỗi số = r4 + w2 + x1.",
+    "example": "chmod 705 /home/joe"
+   },
+   {
+    "term": "chmod 755",
+    "description": "owner rwx, group r-x, others r-x: người khác vào và đọc được, không tạo tệp được."
+   },
+   {
+    "term": "chmod 705",
+    "description": "owner rwx, group --- (0), others r-x (5).",
+    "example": "sudo chmod 705 /home/joe"
+   },
+   {
+    "term": "chmod 764",
+    "description": "owner rwx (7), group rw- (6), others r-- (4)."
+   },
+   {
+    "term": "chmod o-x",
+    "description": "Gỡ quyền x (đi qua) của others; others không `cd` vào được nữa.",
+    "example": "sudo chmod o-x /home/joe"
+   },
+   {
+    "term": "chmod 4755",
+    "description": "Quyền rwxr-xr-x kèm bit **Set-UID** (số 4 đứng đầu): chương trình chạy với quyền chủ sở hữu.",
+    "example": "sudo chmod 4755 stack"
+   },
+   {
+    "term": "chown <chủ> <tệp>",
+    "description": "Đổi chủ sở hữu tệp.",
+    "example": "sudo chown root stack"
+   },
+   {
+    "term": "ps aux",
+    "description": "Chụp danh sách mọi tiến trình đang chạy."
+   },
+   {
+    "term": "top",
+    "description": "Theo dõi tiến trình, CPU, RAM theo thời gian thực."
+   },
+   {
+    "term": "kill <PID> / kill %1",
+    "description": "Dừng tiến trình theo PID; `%1` là tác vụ nền số 1 của shell.",
+    "example": "kill %1"
+   },
+   {
+    "term": "exit",
+    "description": "Thoát shell / phiên user hiện tại."
+   },
+   {
+    "term": "df -h / free -h / uname -a",
+    "description": "Lần lượt xem dung lượng đĩa, RAM/swap, thông tin kernel."
+   }
+  ]
+ },
+ {
+  "title": "Biên dịch C và gỡ lỗi (Lab 1–2)",
+  "entries": [
+   {
+    "term": "gcc --version",
+    "description": "Kiểm tra phiên bản trình biên dịch GCC."
+   },
+   {
+    "term": "apt install build-essential",
+    "description": "Cài bộ công cụ biên dịch (gcc, make…).",
+    "example": "sudo apt update && sudo apt install -y build-essential"
+   },
+   {
+    "term": "gcc <file.c> -o <tên>",
+    "description": "Biên dịch mã C; `-o` đặt tên tệp chạy được.",
+    "example": "gcc hello.c -o hello"
+   },
+   {
+    "term": "gcc -g",
+    "description": "Thêm thông tin gỡ lỗi để GDB đọc tên hàm, biến.",
+    "example": "gcc -g -o stack_dbg stack.c"
+   },
+   {
+    "term": "-fno-stack-protector",
+    "description": "Tắt **stack canary** (StackGuard) khi biên dịch.",
+    "example": "gcc -fno-stack-protector example.c"
+   },
+   {
+    "term": "-z execstack",
+    "description": "Cho phép thực thi mã trên stack (tắt NX/DEP).",
+    "example": "gcc -z execstack -o test test.c"
+   },
+   {
+    "term": "-z noexecstack",
+    "description": "Stack không thực thi được (bật NX/DEP).",
+    "example": "gcc -z noexecstack -o test test.c"
+   },
+   {
+    "term": "-D<MACRO>=<giá_trị>",
+    "description": "Định nghĩa macro khi biên dịch, ví dụ kích thước buffer.",
+    "example": "gcc -DBUF_SIZE=100 -o stack stack.c"
+   },
+   {
+    "term": "sysctl kernel.randomize_va_space",
+    "description": "Bật / tắt **ASLR**: 0 = tắt, 2 = bật đầy đủ.",
+    "example": "sudo sysctl -w kernel.randomize_va_space=0"
+   },
+   {
+    "term": "ln -sf /bin/zsh /bin/sh",
+    "description": "Đổi liên kết /bin/sh trỏ sang zsh (thay đổi toàn hệ thống VM).",
+    "example": "sudo ln -sf /bin/zsh /bin/sh"
+   },
+   {
+    "term": "gdb <chương_trình>",
+    "description": "Mở GNU Debugger để quan sát chương trình.",
+    "example": "gdb stack_dbg"
+   },
+   {
+    "term": "(gdb) break / run / print",
+    "description": "Đặt điểm dừng tại hàm, chạy chương trình, in giá trị biến.",
+    "example": "break bof"
+   }
+  ]
+ },
+ {
+  "title": "Mạng và Nmap (Lab 1–3)",
+  "entries": [
+   {
+    "term": "ip a",
+    "description": "Xem giao diện mạng, IP, MAC và trạng thái UP/DOWN trên Kali.",
+    "example": "ip a"
+   },
+   {
+    "term": "hostname -I",
+    "description": "In các địa chỉ IP của máy Linux."
+   },
+   {
+    "term": "ipconfig",
+    "description": "Lệnh của **Windows** để xem IP, subnet mask, gateway (không phải lệnh Kali)."
+   },
+   {
+    "term": "ifconfig",
+    "description": "Công cụ cũ xem cấu hình mạng; Kali mới dùng `ip a`."
+   },
+   {
+    "term": "ping -c 4 <host>",
+    "description": "Gửi 4 gói ICMP rồi dừng; mất ping chưa chắc máy tắt (có thể bị firewall chặn).",
+    "example": "ping -c 4 192.168.56.101"
+   },
+   {
+    "term": "traceroute <host>",
+    "description": "Xem các chặng (hop) trên đường đi; dấu * là router không trả lời."
+   },
+   {
+    "term": "netstat -tulnp",
+    "description": "Liệt kê cổng đang lắng nghe: -t TCP, -u UDP, -l listening, -n dạng số, -p tiến trình.",
+    "example": "sudo netstat -tulnp"
+   },
+   {
+    "term": "nmap <IP>",
+    "description": "Quét các cổng phổ biến của máy đích.",
+    "example": "nmap 127.0.0.1"
+   },
+   {
+    "term": "nmap -F",
+    "description": "Fast scan: quét nhanh nhóm cổng phổ biến.",
+    "example": "nmap -F <IP_VM>"
+   },
+   {
+    "term": "nmap -sV",
+    "description": "Nhận diện **dịch vụ và phiên bản** trên các cổng mở.",
+    "example": "nmap -sV <IP_VM>"
+   },
+   {
+    "term": "nmap -O",
+    "description": "Đoán **hệ điều hành** của máy đích (thường cần sudo).",
+    "example": "sudo nmap -O <IP_VM>"
+   },
+   {
+    "term": "nmap -A",
+    "description": "Quét nâng cao: OS, phiên bản, script, traceroute; tạo nhiều lưu lượng.",
+    "example": "nmap -A <IP_VM>"
+   },
+   {
+    "term": "nmap -p <cổng>",
+    "description": "Chỉ quét cổng được chỉ định.",
+    "example": "nmap -p 8080 127.0.0.1"
+   },
+   {
+    "term": "nmap -v",
+    "description": "Verbose: hiện tiến độ và chi tiết khi quét."
+   },
+   {
+    "term": "nmap --iflist",
+    "description": "Liệt kê giao diện mạng và route mà Nmap thấy; không quét mục tiêu."
+   },
+   {
+    "term": "nmap --script-updatedb",
+    "description": "Cập nhật chỉ mục script NSE cục bộ."
+   },
+   {
+    "term": "nmap --script=vulscan/vulscan.nse",
+    "description": "Chạy script Vulscan đối chiếu phiên bản với cơ sở dữ liệu lỗ hổng; chỉ là **gợi ý**.",
+    "example": "nmap --script=vulscan/vulscan.nse --script-args vulscandb=scipvuldb.csv -sV <IP_VM>"
+   },
+   {
+    "term": "open / closed / filtered",
+    "description": "open: có dịch vụ lắng nghe; closed: máy phản hồi nhưng không có dịch vụ; filtered: bị lọc, không phân biệt được."
+   }
+  ]
+ },
+ {
+  "title": "Băm và Netcat (Lab 1)",
+  "entries": [
+   {
+    "term": "sha256sum <tệp>",
+    "description": "Tính giá trị băm SHA-256 để kiểm tra toàn vẹn (băm không phải mã hoá).",
+    "example": "sha256sum a.txt"
+   },
+   {
+    "term": "sha256sum <tệp> > <tệp>.sha256",
+    "description": "Lưu checksum chuẩn để đối chiếu về sau.",
+    "example": "sha256sum a.txt > a.txt.sha256"
+   },
+   {
+    "term": "sha256sum -c",
+    "description": "Tính lại và đối chiếu: **OK** là khớp, **FAILED** là tệp đã bị sửa.",
+    "example": "sha256sum -c a.txt.sha256"
+   },
+   {
+    "term": "python3 -m http.server 8080",
+    "description": "Mở web server tĩnh thử nghiệm ở cổng 8080 (thêm `&` để chạy nền).",
+    "example": "python3 -m http.server 8080 &"
+   },
+   {
+    "term": "nc -zv <host> <dải cổng>",
+    "description": "Netcat thử kết nối tới dải cổng: `-z` không gửi dữ liệu, `-v` hiện kết quả.",
+    "example": "nc -zv 127.0.0.1 8079-8081"
+   },
+   {
+    "term": "nc -lvnp <cổng>",
+    "description": "Mở listener TCP: -l lắng nghe, -v chi tiết, -n không phân giải tên, -p cổng. Dữ liệu truyền **không mã hoá**.",
+    "example": "nc -lvnp 4444"
+   },
+   {
+    "term": "nc <host> <cổng>",
+    "description": "Kết nối tới một dịch vụ ở host/cổng; văn bản gõ vào truyền dạng rõ.",
+    "example": "nc 127.0.0.1 8080"
+   }
+  ]
+ },
+ {
+  "title": "Metasploit (Lab 3)",
+  "entries": [
+   {
+    "term": "msfconsole",
+    "description": "Mở giao diện dòng lệnh của Metasploit Framework."
+   },
+   {
+    "term": "search <từ khoá>",
+    "description": "Tìm module theo tên / mã lỗ hổng.",
+    "example": "search ms08-067"
+   },
+   {
+    "term": "use <module>",
+    "description": "Chọn module để cấu hình.",
+    "example": "use exploit/windows/smb/ms08_067_netapi"
+   },
+   {
+    "term": "show options",
+    "description": "Xem các tham số module cần đặt và giá trị hiện tại."
+   },
+   {
+    "term": "set RHOSTS <IP>",
+    "description": "Đặt máy **đích** (remote host) – IP Windows VM được giao.",
+    "example": "set RHOSTS 192.168.56.101"
+   },
+   {
+    "term": "set LHOST <IP>",
+    "description": "Đặt địa chỉ **Kali** (local host) cho module.",
+    "example": "set LHOST 192.168.56.102"
+   },
+   {
+    "term": "run / exploit",
+    "description": "Thực thi module đã chọn; có thể làm máy đích treo / khởi động lại."
+   },
+   {
+    "term": "MS08-067",
+    "description": "Lỗ hổng SMB/NetAPI cũ của Windows (XP) – module exploit/windows/smb/ms08_067_netapi."
+   },
+   {
+    "term": "MS12-020",
+    "description": "Lỗ hổng RDP gây từ chối dịch vụ – module auxiliary/dos/windows/rdp/ms12_020_maxchannelids."
+   },
+   {
+    "term": "MS17-010",
+    "description": "Lỗ hổng SMBv1 (EternalBlue)."
+   },
+   {
+    "term": "hashdump",
+    "description": "Lệnh Meterpreter trích xuất hash mật khẩu – chỉ cần nhận biết, không chạy và không đưa hash vào báo cáo."
+   }
+  ]
+ },
+ {
+  "title": "Windows XP – chính sách mật khẩu (Lab 4.1)",
+  "entries": [
+   {
+    "term": "Local Security Policy",
+    "description": "Control Panel → Administrative Tools → Local Security Policy → Account Policies."
+   },
+   {
+    "term": "Enforce password history",
+    "description": "Số mật khẩu mới phải dùng trước khi được dùng lại mật khẩu cũ."
+   },
+   {
+    "term": "Maximum password age",
+    "description": "Số ngày mật khẩu còn hiệu lực trước khi phải đổi."
+   },
+   {
+    "term": "Minimum password age",
+    "description": "Số ngày tối thiểu trước khi được đổi mật khẩu tiếp."
+   },
+   {
+    "term": "Minimum password length",
+    "description": "Số ký tự tối thiểu (lab đặt 9: `password` bị từ chối, `password1` được nhận)."
+   },
+   {
+    "term": "Passwords must meet complexity requirements",
+    "description": "Bắt buộc ít nhất 3 trong 4 loại ký tự (lab: `password1` bị từ chối, `Password1` được nhận)."
+   },
+   {
+    "term": "Store passwords using reversible encryption",
+    "description": "Lưu mật khẩu dạng giải ngược được – rủi ro cao, chỉ để tương thích cũ."
+   },
+   {
+    "term": "Account lockout threshold",
+    "description": "Số lần đăng nhập sai trước khi khoá tài khoản (lab đặt 3)."
+   },
+   {
+    "term": "Account lockout duration",
+    "description": "Thời gian khoá; 0 nghĩa là phải chờ Admin mở khoá."
+   },
+   {
+    "term": "Reset account lockout counter after",
+    "description": "Sau bao lâu thì bộ đếm lần đăng nhập sai về 0."
+   },
+   {
+    "term": "Account is locked out",
+    "description": "Ô bỏ chọn để mở khoá: Computer Management → Local Users and Groups → Users → user1."
+   },
+   {
+    "term": "Do not display last user name",
+    "description": "Local Policies → Security Options → Interactive logon: không hiện tên user đăng nhập trước."
+   }
+  ]
+ }
+]

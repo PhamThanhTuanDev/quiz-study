@@ -1,0 +1,176 @@
+{
+ "$comment": "Câu chọn nhiều đáp án (D-059) Claude tự soạn từ slide và tài liệu bổ sung; loại câu nhieu-dap-an để đề thi thử có phần riêng.",
+ "chapter": 1,
+ "questions": [
+  {
+   "ref": "c1-m01",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Thuộc tính nào thuộc bộ ba CIA (CIA Triad)?",
+   "options": [
+    "Confidentiality (bí mật)",
+    "Integrity (toàn vẹn)",
+    "Availability (sẵn sàng)",
+    "Authentication (xác thực)"
+   ],
+   "answer": "ABC",
+   "reason": "CIA = Confidentiality, Integrity, Availability. Authentication là mục tiêu bổ sung của CIA Triad+.",
+   "hint": "Ba chữ cái C – I – A là chữ đầu của ba thuộc tính."
+  },
+  {
+   "ref": "c1-m02",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ngoài C, I, A, mô hình CIA Triad+ bổ sung những mục tiêu nào?",
+   "options": [
+    "Authentication (xác thực)",
+    "Accountability (quy trách nhiệm)",
+    "Non-repudiation (chống chối bỏ)",
+    "Compression (nén dữ liệu)"
+   ],
+   "answer": "ABC",
+   "reason": "CIA Triad+ thêm: Authentication (xác minh danh tính), Accountability (truy vết hành động tới chủ thể), Non-repudiation (không chối bỏ được hành động). Nén dữ liệu không phải mục tiêu an toàn.",
+   "hint": "Nghĩ tới: biết ai đang dùng hệ thống, truy vết được ai làm gì, và người làm không chối được."
+  },
+  {
+   "ref": "c1-m03",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Kiểu tấn công nào là tấn công thụ động (passive)?",
+   "options": [
+    "Release of message contents (nghe lén nội dung)",
+    "Traffic analysis (phân tích lưu lượng)",
+    "Replay (phát lại)",
+    "Masquerade (giả mạo)"
+   ],
+   "answer": "AB",
+   "reason": "Tấn công thụ động chỉ nghe / quan sát, không sửa dữ liệu: nghe lén nội dung và phân tích lưu lượng. Replay và masquerade là chủ động.",
+   "hint": "Thụ động = chỉ nhìn, không động tay vào dữ liệu."
+  },
+  {
+   "ref": "c1-m04",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Kiểu tấn công nào là tấn công chủ động (active)?",
+   "options": [
+    "Masquerade (giả mạo)",
+    "Replay (phát lại)",
+    "Modification of messages (sửa thông điệp)",
+    "Denial of Service (từ chối dịch vụ)",
+    "Traffic analysis (phân tích lưu lượng)"
+   ],
+   "answer": "ABCD",
+   "reason": "Tấn công chủ động sửa đổi luồng dữ liệu hoặc tạo dữ liệu giả: masquerade, replay, modification, DoS. Traffic analysis là thụ động.",
+   "hint": "Chỉ có một phương án là kiểu 'chỉ quan sát'."
+  },
+  {
+   "ref": "c1-m05",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ghép nào ĐÚNG giữa trạng thái tài nguyên bị khai thác và thuộc tính bị mất?",
+   "options": [
+    "Corrupted – mất tính toàn vẹn",
+    "Leaky – mất tính bí mật",
+    "Unavailable / very slow – mất tính sẵn sàng",
+    "Leaky – mất tính sẵn sàng"
+   ],
+   "answer": "ABC",
+   "reason": "Corrupted ↔ Integrity, Leaky (rò rỉ) ↔ Confidentiality, Unavailable ↔ Availability.",
+   "hint": "Leaky = rò rỉ thông tin ra ngoài."
+  },
+  {
+   "ref": "c1-m06",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Theo slide, đâu là vector tấn công (attack vector) phổ biến?",
+   "options": [
+    "Phishing",
+    "Compromised passwords (mật khẩu bị lộ / yếu)",
+    "Unpatched software (phần mềm chưa vá)",
+    "Defence in depth (phòng thủ nhiều lớp)",
+    "Encryption issues (mã hoá yếu)"
+   ],
+   "answer": "ABCE",
+   "reason": "Vector tấn công là con đường kẻ tấn công dùng để xâm nhập: phishing, malware, mật khẩu bị lộ, mã hoá yếu, phần mềm chưa vá. Defence in depth là nguyên tắc phòng thủ.",
+   "hint": "Có một phương án là biện pháp phòng thủ chứ không phải đường tấn công."
+  },
+  {
+   "ref": "c1-m07",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Biện pháp nào giúp GIẢM bề mặt tấn công (attack surface reduction)?",
+   "options": [
+    "Áp dụng zero-trust",
+    "Phân đoạn mạng (segmentation)",
+    "Quét lỗ hổng định kỳ",
+    "Mở thêm dịch vụ dự phòng trên mọi máy",
+    "Đào tạo nhân viên nhận biết phishing"
+   ],
+   "answer": "ABCE",
+   "reason": "Zero-trust, phân đoạn mạng, quét lỗ hổng, loại bỏ phức tạp và đào tạo nhân viên đều thu nhỏ / kiểm soát bề mặt tấn công. Mở thêm dịch vụ làm bề mặt tấn công lớn hơn.",
+   "hint": "Càng ít cửa mở thì bề mặt tấn công càng nhỏ."
+  },
+  {
+   "ref": "c1-m08",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Người bảo vệ hệ thống cần thực hiện những hoạt động nào (chiến lược an toàn)?",
+   "options": [
+    "Prevention (phòng ngừa)",
+    "Detection (phát hiện)",
+    "Response (phản ứng)",
+    "Recovery (khôi phục)",
+    "Obscurity (che giấu cấu hình)"
+   ],
+   "answer": "ABCD",
+   "reason": "Bốn hoạt động: phòng ngừa, phát hiện, phản ứng, khôi phục và khắc phục. Che giấu (security by obscurity) là điều nên tránh.",
+   "hint": "Bốn bước theo thời gian: trước – trong lúc phát hiện – xử lý – sau sự cố."
+  },
+  {
+   "ref": "c1-m09",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Đâu là nguyên tắc thiết kế an toàn nền tảng (fundamental security design principles)?",
+   "options": [
+    "Least privilege (đặc quyền tối thiểu)",
+    "Fail-safe defaults (mặc định an toàn khi lỗi)",
+    "Complete mediation (trung gian hoàn toàn)",
+    "Security by obscurity (an toàn nhờ che giấu)",
+    "Open design (thiết kế mở)"
+   ],
+   "answer": "ABCE",
+   "reason": "Danh sách nguyên tắc gồm Economy of mechanism, Fail-safe defaults, Complete mediation, Open design, Separation of privilege, Least privilege… Open design đối lập với 'an toàn nhờ che giấu'.",
+   "hint": "Một phương án trái ngược với Open design."
+  },
+  {
+   "ref": "c1-m10",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Cây tấn công (attack tree) được dùng để làm gì?",
+   "options": [
+    "Phát hiện lỗ hổng trước các tấn công nhiều bước",
+    "Biểu diễn chi phí cho từng đường đi trên cây",
+    "Đánh giá chi phí và hiệu quả của biện pháp phòng thủ",
+    "Thay thế hoàn toàn việc kiểm thử an toàn"
+   ],
+   "answer": "ABC",
+   "reason": "Cây tấn công mô tả các đường tấn công khả dĩ: giúp phát hiện lỗ hổng, biểu diễn chi phí, cải thiện chiến lược kiểm thử, đánh giá biện pháp phòng thủ. Nó hỗ trợ chứ không thay thế kiểm thử.",
+   "hint": "Cây tấn công là công cụ phân tích, không phải công cụ thay thế."
+  },
+  {
+   "ref": "c1-m11",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ba nguồn chính sinh ra lỗ hổng bảo mật trong ứng dụng là gì?",
+   "options": [
+    "Phòng thủ yếu (weak defenses)",
+    "Quản lý tài nguyên rủi ro (risky resource management)",
+    "Tương tác không an toàn giữa các thành phần",
+    "Dùng thư viện mã nguồn mở"
+   ],
+   "answer": "ABC",
+   "reason": "Ba nguồn: weak / leaky defenses, risky resource management, insecure interaction between components. Mã nguồn mở không tự nó là nguồn lỗ hổng.",
+   "hint": "Một phương án chỉ là cách phát triển phần mềm, không phải loại điểm yếu."
+  }
+ ]
+}

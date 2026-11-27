@@ -1,0 +1,144 @@
+{
+ "$comment": "Câu chọn nhiều đáp án (D-059) Claude tự soạn từ slide và tài liệu bổ sung; loại câu nhieu-dap-an để đề thi thử có phần riêng.",
+ "chapter": 3,
+ "questions": [
+  {
+   "ref": "c3-m01",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Một Trusted Computing Base (TCB) cần đáp ứng những yêu cầu nào?",
+   "options": [
+    "Tamper-proof (chống can thiệp)",
+    "Complete mediation (kiểm soát mọi truy cập)",
+    "Correct (đúng đắn)",
+    "Open source (mã nguồn mở)"
+   ],
+   "answer": "ABC",
+   "reason": "Ba yêu cầu của TCB: tamper-proof, complete mediation, correct.",
+   "hint": "Ba yêu cầu: không bị sửa, không bị vượt qua, chạy đúng."
+  },
+  {
+   "ref": "c3-m02",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Thành phần nào của môi trường HĐH được dùng làm điểm truy cập và cần bảo vệ?",
+   "options": [
+    "Services (dịch vụ)",
+    "Files (tệp tin)",
+    "Memory (bộ nhớ)",
+    "Màn hình hiển thị"
+   ],
+   "answer": "ABC",
+   "reason": "Ba thành phần chính của môi trường an ninh HĐH: services, files, memory.",
+   "hint": "Ẩn dụ ngân hàng: cửa vào (dịch vụ), két (tệp), sổ sách đang mở (bộ nhớ)."
+  },
+  {
+   "ref": "c3-m03",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Đặc điểm / rủi ro nào của FTP được nêu trong slide?",
+   "options": [
+    "Truyền username / password dạng plaintext",
+    "Có Anonymous FTP đăng nhập không cần xác thực",
+    "Không dùng được tài khoản root",
+    "Mặc định mã hoá toàn bộ phiên bằng TLS"
+   ],
+   "answer": "ABC",
+   "reason": "FTP gửi thông tin đăng nhập dạng rõ, có chế độ anonymous, không cho root đăng nhập. Muốn mã hoá phải dùng Secure FTP.",
+   "hint": "FTP là giao thức cũ, ra đời trước khi mã hoá phổ biến."
+  },
+  {
+   "ref": "c3-m04",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Bước nào nằm trong quy trình làm an toàn một HĐH?",
+   "options": [
+    "Cài đặt và vá (patch) HĐH",
+    "Làm cứng: gỡ dịch vụ, ứng dụng, giao thức không cần",
+    "Cài kiểm soát bổ sung: antivirus, host firewall, IDS",
+    "Kiểm thử an toàn của HĐH cơ sở",
+    "Cài thêm nhiều dịch vụ để máy đa năng"
+   ],
+   "answer": "ABCD",
+   "reason": "Bốn bước: cài và vá; làm cứng và cấu hình; thêm kiểm soát bổ sung; kiểm thử. Hệ thống đa chức năng khó làm cứng đúng cách.",
+   "hint": "Máy đã làm cứng chỉ nên phục vụ một mục đích."
+  },
+  {
+   "ref": "c3-m05",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Biện pháp nào là làm cứng (hardening) Linux theo slide?",
+   "options": [
+    "Tránh FTP, Telnet, Rlogin/RSH; mã hoá truyền thông",
+    "Mỗi hệ thống / VM chỉ chạy một dịch vụ mạng",
+    "Cập nhật kernel và phần mềm thường xuyên",
+    "Bật Telnet để quản trị từ xa cho tiện"
+   ],
+   "answer": "ABC",
+   "reason": "Hardening Linux: mã hoá kết nối, tối thiểu phần mềm, một dịch vụ mỗi máy, cập nhật, cấu hình iptables… Telnet truyền dạng rõ nên cần tránh.",
+   "hint": "Telnet cùng nhóm với FTP về chuyện truyền dạng rõ."
+  },
+  {
+   "ref": "c3-m06",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Ghép nào ĐÚNG về cơ chế xác thực trong HĐH?",
+   "options": [
+    "Kerberos – dùng vé (ticket), do MIT phát triển",
+    "NTLM – của Microsoft, dùng challenge/response",
+    "LDAP – do ĐH Michigan phát triển",
+    "PKI – bên xác thực giữ private key của người dùng"
+   ],
+   "answer": "ABC",
+   "reason": "Trong PKI, người dùng giữ private key; bên xác thực giữ public key. Các ghép còn lại đúng theo bảng cơ chế xác thực.",
+   "hint": "Private key không bao giờ rời khỏi chủ sở hữu."
+  },
+  {
+   "ref": "c3-m07",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Theo bảng lỗ hổng hàng đầu, mục nào thuộc nhóm UNIX?",
+   "options": [
+    "BIND Domain Name System",
+    "Sendmail",
+    "Apache Web Server",
+    "IIS (Internet Information Service)",
+    "Internet Explorer"
+   ],
+   "answer": "ABC",
+   "reason": "UNIX: BIND, RPC, Apache, Sendmail, SNMP, SSH, NIS/NFS, OpenSSL… IIS và Internet Explorer thuộc nhóm Windows.",
+   "hint": "Hai phương án là sản phẩm của Microsoft."
+  },
+  {
+   "ref": "c3-m08",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Theo slide, ảo hoá mang lại lợi ích bảo mật nào?",
+   "options": [
+    "Trừu tượng hoá và cô lập (isolation)",
+    "Điều tra số (forensics) và phục hồi nhanh hơn sau tấn công",
+    "Vá lỗi an toàn và hiệu quả hơn",
+    "Loại bỏ hoàn toàn nguy cơ VM sprawl"
+   ],
+   "answer": "ABC",
+   "reason": "Lợi ích: isolation, forensics và phục hồi nhanh, vá hiệu quả, thiết bị bảo mật rẻ hơn. VM sprawl lại chính là một rủi ro của ảo hoá.",
+   "hint": "VM sprawl nằm ở cột 'vấn đề / rủi ro'."
+  },
+  {
+   "ref": "c3-m09",
+   "type": "multiple",
+   "category": "nhieu-dap-an",
+   "content": "Server Linux bật SSH, FTP, MySQL, Apache, SMB; admin dùng mật khẩu 'admin123'; thư mục upload có quyền 777. Đâu là rủi ro?",
+   "options": [
+    "FTP truyền mật khẩu dạng rõ",
+    "Mật khẩu admin yếu, dễ đoán",
+    "Thư mục 777: ai cũng ghi được, có thể bị tải mã độc lên",
+    "Bật quá nhiều dịch vụ, bề mặt tấn công lớn",
+    "Apache là web server nên server luôn an toàn"
+   ],
+   "answer": "ABCD",
+   "reason": "Đây là Bài tập 1 chương 3: FTP plaintext, mật khẩu yếu, quyền 777, quá nhiều dịch vụ… Dùng Apache không làm server an toàn.",
+   "hint": "777 = rwx cho cả owner, group và others."
+  }
+ ]
+}

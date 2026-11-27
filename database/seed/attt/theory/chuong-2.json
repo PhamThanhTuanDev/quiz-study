@@ -1,0 +1,262 @@
+[
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Mục tiêu chương",
+  "text": "• Hiểu các lỗi chương trình (program flaws) và chương trình dễ bị tổn thương (vulnerable programs).\n• Nắm vững lập trình phòng thủ và lập trình an toàn (defensive & secure programming).\n• Hiểu sâu lỗ hổng tràn bộ đệm (Buffer Overflow) và các biện pháp đối phó.\n• Thực hành: tấn công Buffer Overflow (Lab 1)."
+ },
+ {
+  "type": "heading",
+  "text": "Lỗi trong mã nguồn (Bugs in Lines of Code)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Lines of Code (LOC) là thước đo kích thước chương trình. Tuy nhiên chương trình tốt hơn không đồng nghĩa với nhiều mã hơn. Một số thống kê đáng chú ý về lỗi phần mềm:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Chỉ số",
+   "Giá trị trung bình"
+  ],
+  "rows": [
+   [
+    "Lỗi do lập trình viên tạo ra",
+    "70 lỗi / 1000 LOC"
+   ],
+   [
+    "Lỗi lọt đến tay khách hàng",
+    "15 lỗi / 1000 LOC"
+   ],
+   [
+    "Thời gian sửa một lỗi",
+    "Lâu gấp ~30 lần thời gian viết 1 LOC"
+   ],
+   [
+    "Phần mềm thương mại (CyLab, Carnegie Mellon)",
+    "20–30 lỗi / 1000 LOC"
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Khi dự án tăng trưởng, độ phức tạp và số lượng lỗi tăng theo cấp phi tuyến. Chi phí cao đến từ sự tăng trưởng khối lượng mã và sự bùng nổ theo cấp số nhân của độ phức tạp khi phân tích. Chi phí sửa lỗi cũng tăng theo cấp số nhân qua mỗi giai đoạn của vòng đời phát triển phần mềm (SDLC – Software Development Life Cycle)."
+ },
+ {
+  "type": "heading",
+  "text": "Lỗ hổng an toàn chương trình (Program Security Flaws)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Trong phát triển phần mềm, lỗ hổng an toàn là các bug, lỗi, lỗ hổng hoặc điểm yếu bên trong ứng dụng – có thể là lỗi thiết kế bảo mật, lỗi lập trình, lỗ hổng kiến trúc hoặc lỗi hiện thực. Phân loại lỗ hổng theo ba trục:"
+ },
+ {
+  "type": "list",
+  "items": [
+   "**Chủ ý/Vô ý:** intentional hoặc unintentional.",
+   "**Vị trí:** bất kỳ đâu – hệ điều hành, phần cứng.",
+   "**Thời điểm:** bất kỳ lúc nào – giai đoạn phát triển hoặc bảo trì."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Các nhóm vấn đề an toàn phần mềm**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Nhóm",
+   "Ví dụ điển hình"
+  ],
+  "rows": [
+   [
+    "Tương tác không an toàn giữa các thành phần",
+    "Invalidated input, Cross-site scripting (XSS), Buffer overflow, Injection flaws, Improper error handling."
+   ],
+   [
+    "Quản lý tài nguyên rủi ro",
+    "Buffer Overflow; giới hạn đường dẫn không đúng (path traversal); tải mã về mà không kiểm tra tính toàn vẹn."
+   ],
+   [
+    "Phòng thủ rò rỉ (Leaky defenses)",
+    "Thiếu xác thực cho chức năng quan trọng; thiếu phân quyền; dùng credential cứng (hard-coded); thiếu mã hóa dữ liệu nhạy cảm."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Nguồn gốc lỗ hổng phần mềm**"
+ },
+ {
+  "type": "list",
+  "items": [
+   "**Bug trong ứng dụng/hạ tầng:** không làm đúng điều cần làm (ví dụ: cờ access bị sửa bởi đầu vào người dùng).",
+   "**Tính năng không phù hợp trong hạ tầng:** làm điều không nên làm (ví dụ: chức năng tìm kiếm hiển thị thông tin người dùng khác).",
+   "**Sử dụng sai tính năng của hạ tầng.** Nguyên nhân chính: độ phức tạp của tính năng; chức năng được ưu tiên hơn bảo mật; sự thiếu hiểu biết của lập trình viên."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Lập trình phòng thủ & phần mềm an toàn"
+ },
+ {
+  "type": "paragraph",
+  "text": "Lập trình phòng thủ (Defensive Programming) là một dạng thiết kế phòng thủ nhằm bảo đảm phần mềm tiếp tục hoạt động đúng ngay cả khi bị sử dụng ngoài dự kiến. Nó đòi hỏi chú ý tới mọi khía cạnh: quá trình thực thi, môi trường và dữ liệu được xử lý."
+ },
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Phần mềm an toàn",
+  "text": "Kỹ thuật phần mềm thông thường cố gắng bảo đảm chương trình làm đúng điều được dự định. Kỹ thuật phần mềm an toàn yêu cầu phần mềm làm đúng điều được dự định... và không làm gì hơn thế. Phần mềm an toàn tuyệt đối là điều bất khả thi – do đó phải quản lý rủi ro phần mềm (manage software risk)."
+ },
+ {
+  "type": "heading",
+  "text": "Lỗ hổng tràn bộ đệm (Buffer Overflow)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Buffer Overflow (còn gọi buffer overrun hoặc buffer overwrite) là một lỗ hổng phổ biến và dai dẳng. Có hai loại chính: Stack Overflow (tràn bộ đệm trên vùng Stack, làm hỏng dữ liệu) và Heap Overflow (tràn bộ đệm trên vùng Heap)."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Bố cục bộ nhớ chương trình (Program Memory Layout)**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Vùng bộ nhớ",
+   "Chức năng"
+  ],
+  "rows": [
+   [
+    "Stack",
+    "Lưu biến cục bộ trong hàm, địa chỉ trả về (return address), tham số; hoạt động theo cơ chế LIFO."
+   ],
+   [
+    "Heap",
+    "Cung cấp không gian cho cấp phát bộ nhớ động (dynamic memory allocation)."
+   ],
+   [
+    "BSS segment",
+    "Lưu biến static/global chưa khởi tạo."
+   ],
+   [
+    "Data segment",
+    "Lưu biến static/global đã khởi tạo."
+   ],
+   [
+    "Text segment",
+    "Lưu mã thực thi của chương trình (chỉ đọc – read-only)."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Cấu trúc Stack Frame**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Khi một hàm được gọi, một khối bộ nhớ (stack frame) được cấp phát ở đỉnh stack. Một stack frame gồm 4 vùng quan trọng:"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "**Arguments:** lưu giá trị các tham số, được đẩy (push) vào đầu stack frame.",
+   "**Return Address:** địa chỉ cần quay về khi hàm kết thúc và thực thi lệnh return.",
+   "**Previous Frame Pointer:** con trỏ khung của khung trước đó, được đẩy tiếp vào stack.",
+   "**Local Variables:** lưu các biến cục bộ của hàm."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Hai thanh ghi then chốt: Stack Pointer (esp) trỏ tới đỉnh hiện tại của stack và di chuyển động khi push/pop; Frame Pointer (ebp) trỏ tới một địa chỉ cố định trong khung, dùng làm mốc tham chiếu tới các tham số và biến cục bộ."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Cơ chế tấn công tràn bộ đệm trên Stack**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Việc sao chép bộ nhớ rất phổ biến: dữ liệu từ nguồn (source) được chép sang đích (destination). Trước khi chép, chương trình phải cấp phát bộ nhớ cho đích. Nếu lập trình viên cấp phát không đủ, dữ liệu chép vào sẽ nhiều hơn vùng đã cấp phát, gây tràn (overflow)."
+ },
+ {
+  "type": "code",
+  "code": "/* Ví dụ: tràn khi khai báo mảng */\nchar buff[10];       // chỉ số hợp lệ: 0..9\nbuff[10] = 'a';      // GHI VƯỢT biên phải -> buffer overrun\n\nchar buff2[10] = {0};\nstrcpy(buff2, \"This String Will Overflow the Buffer\");\n// strcpy ghi toàn bộ chuỗi, vượt biên phải của buff2"
+ },
+ {
+  "type": "paragraph",
+  "text": "Các hàm C sao chép dữ liệu không kiểm tra biên như strcpy(), strcat(), memcpy() đều tiềm ẩn rủi ro. Hàm strcpy() dừng khi gặp ký tự null ('\\0'); nếu chuỗi nguồn dài hơn bộ đệm đích, nó sẽ ghi đè lên phần stack phía trên bộ đệm."
+ },
+ {
+  "type": "code",
+  "code": "void foo(char *str) {\n    char buffer[12];          // chỉ 12 byte\n    strcpy(buffer, str);      // không dừng tới khi gặp '\\0'\n}\nint main() {\n    char *str = \"This is definitely longer than 12\";\n    foo(str);                 // nguồn > 12 byte -> BUFFER OVERFLOW\n    return 1;\n}"
+ },
+ {
+  "type": "paragraph",
+  "text": "**Khai thác lỗ hổng để chiếm quyền điều khiển**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Bằng cách làm tràn bộ đệm, kẻ tấn công có thể khiến chương trình crash hoặc chạy mã khác. Từ góc nhìn tấn công, việc chạy được mã tùy ý hấp dẫn hơn nhiều, vì nếu kiểm soát được mã sẽ chạy, kẻ tấn công có thể cướp (hijack) luồng thực thi của chương trình. Kỹ thuật kinh điển: ghi đè Return Address trên stack bằng địa chỉ trỏ tới mã độc (malicious code / shellcode) do kẻ tấn công chèn vào bộ đệm, khiến chương trình nhảy tới và thực thi mã độc."
+ },
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Sơ đồ tấn công (minh họa)",
+  "text": "Stack trước khi copy: [Arguments] [Return Address] [Previous Frame Pointer (ebp)] [Buffer[99]...Buffer[0]].\nSau khi copy dữ liệu từ 'badfile' quá dài: Buffer bị lấp đầy và tràn lên, ghi đè ebp và Return Address thành 'New return address' trỏ về vùng chứa Malicious code -> chương trình nhảy tới và chạy mã độc."
+ },
+ {
+  "type": "heading",
+  "text": "Biện pháp đối phó (Countermeasures)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Có thể phòng chống tràn bộ đệm ở nhiều tầng khác nhau:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Tầng",
+   "Biện pháp"
+  ],
+  "rows": [
+   [
+    "Hàm/Thư viện",
+    "Dùng hàm an toàn hơn (strncpy, strncat...) và thư viện liên kết động an toàn hơn."
+   ],
+   [
+    "Công cụ phân tích",
+    "Program static analyzer để phát hiện lỗi trước khi chạy."
+   ],
+   [
+    "Ngôn ngữ & Trình biên dịch",
+    "Ngôn ngữ an toàn bộ nhớ; cơ chế bảo vệ của compiler (StackGuard – canary)."
+   ],
+   [
+    "Hệ điều hành",
+    "Address Space Layout Randomization (ASLR), Non-Executable Stack."
+   ],
+   [
+    "Kiến trúc phần cứng",
+    "Hỗ trợ cờ No-eXecute (NX bit) để chặn thực thi mã trên vùng dữ liệu."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Nếu không được phát hiện, tràn bộ đệm có thể khiến chương trình crash hoặc tạo ra kết quả bất ngờ."
+ },
+ {
+  "type": "heading",
+  "text": "Lab 1 – Buffer Overflow (SEED Labs)"
+ },
+ {
+  "type": "paragraph",
+  "text": "Mục tiêu: hiểu cơ chế tràn bộ đệm. Trong Task 1, cần tắt các cơ chế bảo vệ để dễ quan sát tấn công (chỉ thực hiện trong môi trường thực hành có kiểm soát):"
+ },
+ {
+  "type": "code",
+  "code": "# Tắt Address Space Randomization (ASLR)\nsudo sysctl -w kernel.randomize_va_space=0\n\n# Biên dịch tắt StackGuard\ngcc -fno-stack-protector example.c\n\n# Cho phép stack thực thi / không thực thi\ngcc -z execstack   -o test test.c   # executable stack\ngcc -z noexecstack -o test test.c   # non-executable stack\n\n# Cấu hình /bin/sh (chỉ Ubuntu 16.04 VM)\nsudo ln -sf /bin/zsh /bin/sh"
+ }
+]

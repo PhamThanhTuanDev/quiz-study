@@ -1,0 +1,342 @@
+[
+ {
+  "type": "note",
+  "tone": "info",
+  "title": "Mục tiêu chương",
+  "text": "• Giới thiệu về kiểm soát truy cập (Access Control).\n• Các chính sách kiểm soát truy cập (AC Policies).\n• ACL trong Linux và trong Windows."
+ },
+ {
+  "type": "heading",
+  "text": "Khái niệm kiểm soát truy cập"
+ },
+ {
+  "type": "paragraph",
+  "text": "Kiểm soát truy cập là tập hợp các cơ chế cho phép người quản lý hệ thống thực hiện ảnh hưởng chỉ đạo hoặc hạn chế đối với hành vi, việc sử dụng và nội dung của hệ thống. Nó cho phép quản lý quy định người dùng được làm gì, truy cập tài nguyên nào, và thực hiện thao tác gì. Mục tiêu là tối thiểu hóa rủi ro truy cập trái phép vào hệ thống vật lý và logic. Kiểm soát truy cập gồm hai thành phần chính: xác thực (authentication) và phân quyền (authorization)."
+ },
+ {
+  "type": "paragraph",
+  "text": "Kiểm soát truy cập hiện thực hóa một chính sách an ninh, có thể được xác định bởi yêu cầu tổ chức hoặc yêu cầu pháp lý. Yêu cầu chính sách bao gồm: Confidentiality (hạn chế quyền đọc), Integrity (hạn chế quyền ghi), và Availability."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Ngữ cảnh kiểm soát truy cập**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Chức năng",
+   "Mô tả"
+  ],
+  "rows": [
+   [
+    "Authentication",
+    "Xác minh credential của người dùng/thực thể là hợp lệ."
+   ],
+   [
+    "Authorization",
+    "Cấp quyền cho thực thể truy cập tài nguyên; xác định ai được tin cậy cho mục đích nào."
+   ],
+   [
+    "Audit",
+    "Rà soát và kiểm tra độc lập các bản ghi và hoạt động hệ thống nhằm kiểm tra tính đầy đủ của kiểm soát, bảo đảm tuân thủ, phát hiện vi phạm và đề xuất thay đổi."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Reference Monitor (màn hình tham chiếu) thiết lập tính hợp lệ của yêu cầu và trả về quyết định cấp hoặc từ chối truy cập. Complete mediation (trung gian hoàn toàn) là thiết yếu để thực thi thành công: mọi truy cập đều phải qua kiểm tra."
+ },
+ {
+  "type": "heading",
+  "text": "Các thành phần của kiểm soát truy cập"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Thành phần",
+   "Định nghĩa"
+  ],
+  "rows": [
+   [
+    "Subject (U) – Chủ thể",
+    "Thực thể chủ động: người dùng, tiến trình, luồng (thread)."
+   ],
+   [
+    "Object (O) – Đối tượng",
+    "Thực thể/tài nguyên thụ động: tệp, thư mục, máy in."
+   ],
+   [
+    "Principal",
+    "Thuộc tính/tính chất gắn với chủ thể: User ID, Public Key, Process, Thread. Một subject có thể được biểu diễn bằng nhiều principal."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**Quyền truy cập (Access Rights)**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Quyền",
+   "Ý nghĩa"
+  ],
+  "rows": [
+   [
+    "Read",
+    "Xem thông tin trong tài nguyên; bao gồm khả năng sao chép hoặc in."
+   ],
+   [
+    "Write",
+    "Thêm, sửa, xóa dữ liệu trong tài nguyên; bao gồm cả quyền đọc."
+   ],
+   [
+    "Execute",
+    "Thực thi các chương trình được chỉ định."
+   ],
+   [
+    "Delete",
+    "Xóa tài nguyên như tệp hoặc bản ghi."
+   ],
+   [
+    "Create",
+    "Tạo tệp, bản ghi hoặc trường mới."
+   ],
+   [
+    "Search",
+    "Liệt kê tệp trong thư mục hoặc tìm kiếm trong thư mục."
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Ma trận kiểm soát truy cập (Access Control Matrix – ACM)"
+ },
+ {
+  "type": "paragraph",
+  "text": "ACM được Lampson giới thiệu (1972) và mở rộng bởi Harrison, Ruzzo, Ullman (1976). ACM trừu tượng hóa trạng thái liên quan đến kiểm soát truy cập: các hàng tương ứng với user/subject/group, các cột tương ứng với tài nguyên cần bảo vệ. Ô ACM[U, O] định nghĩa quyền truy cập mà user U có với object O. Ví dụ: yêu cầu (Jason, allfiles.txt, w) được cấp; yêu cầu (mick, allfiles.txt, w) bị từ chối."
+ },
+ {
+  "type": "paragraph",
+  "text": "ACM là một bảng subject–object cho biết hành động mà từng subject có thể thực hiện trên từng object. Từ ACM phát sinh hai cách tổ chức:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Cách biểu diễn",
+   "Gắn với",
+   "Tương ứng",
+   "Ví dụ"
+  ],
+  "rows": [
+   [
+    "Access Control List (ACL)",
+    "Object (đối tượng)",
+    "Một cột của ACM",
+    "[a.out: (Jason,{r,w,x}), (mick,{r,x})]"
+   ],
+   [
+    "Capability List (C-list)",
+    "Subject (chủ thể)",
+    "Một hàng của ACM",
+    "[Jason: (trash,{r,w}), (a.out,{r,w,x}), (allfiles.txt,{r,w})]"
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Nhược điểm của ACM thuần: là công thức trừu tượng, không phù hợp để hiện thực trực tiếp – ma trận thường rất thưa (sparse) nên hiện thực kém hiệu quả; quản lý cực khó nếu có hàng nghìn tệp và hàng trăm người dùng (tạo ra hàng triệu ô)."
+ },
+ {
+  "type": "paragraph",
+  "text": "**So sánh ACL và Capability List**"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Tiêu chí",
+   "ACL (theo Object)",
+   "Capability List (theo Subject)"
+  ],
+  "rows": [
+   [
+    "Hiện thực điển hình",
+    "Ở mức HĐH (Windows NT dùng ACL); lưu ở phần tin cậy của hệ thống",
+    "Trong dịch vụ và phần mềm ứng dụng; CSDL dùng để phân quyền chi tiết"
+   ],
+   [
+    "Câu hỏi dễ trả lời",
+    "Ai có quyền gì trên một đối tượng (dễ)",
+    "Một chủ thể truy cập được những gì (dễ)"
+   ],
+   [
+    "Nhược điểm",
+    "Khó biết nhanh một subject truy cập được những object nào",
+    "Khó kiểm tra 'subject nào truy cập được object này' (review theo đối tượng)"
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Quản trị & Kỹ thuật tổng hợp"
+ },
+ {
+  "type": "paragraph",
+  "text": "Quản trị cấu trúc kiểm soát truy cập (tạo/xóa object–subject, thay đổi các ô trong ACL/C-list) rất tốn thời gian, phức tạp và dễ sai sót. Để giảm gánh nặng, người ta dùng các cấu trúc tổng hợp (aggregation): User groups, Roles, Procedures, Data types."
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Kỹ thuật",
+   "Mô tả"
+  ],
+  "rows": [
+   [
+    "Groups (Nhóm)",
+    "Quyền được định nghĩa cho nhóm người dùng. UNIX có 3 nhóm với mỗi object: Owner, Group, Others. VMS có 4 nhóm: Owner, Group, World, System."
+   ],
+   [
+    "Data type",
+    "Tập các object có cùng cấu trúc; định nghĩa các thao tác truy cập (procedure/permission) trên kiểu dữ liệu đó."
+   ],
+   [
+    "Roles (Vai trò)",
+    "Gán quyền cho vai trò, gán người dùng vào vai trò; các vai trò thường được sắp theo phân cấp (hierarchy)."
+   ]
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Các chính sách kiểm soát truy cập"
+ },
+ {
+  "type": "paragraph",
+  "text": "Có nhiều mô hình để HĐH quyết định người dùng có được phép thực hiện hành động hay không:"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Chính sách",
+   "Nguyên tắc hoạt động"
+  ],
+  "rows": [
+   [
+    "DAC – Discretionary Access Control",
+    "Chủ sở hữu tài nguyên tự quyết định chia sẻ; có thể cấp quyền đọc/ghi cho người khác (giống Google Drive)."
+   ],
+   [
+    "MAC – Mandatory Access Control",
+    "Hệ thống quyết định chính xác ai truy cập tài nguyên nào, theo chính sách toàn hệ thống; dùng cho chính phủ, quân đội – phân theo cấp độ bảo mật."
+   ],
+   [
+    "RBAC – Role-Based Access Control",
+    "Hệ thống quyết định truy cập dựa trên vai trò/vị trí của cá nhân trong tổ chức."
+   ],
+   [
+    "ABAC – Attribute-Based Access Control",
+    "Kiểm soát dựa trên thuộc tính của người dùng, tài nguyên và điều kiện môi trường hiện tại."
+   ],
+   [
+    "Physical Access Control",
+    "Kiểm soát vật lý: khóa, hàng rào, sinh trắc học, thẻ, chìa khóa."
+   ],
+   [
+    "Bell-LaPadula Model",
+    "Mô hình MAC đạt được an ninh đa cấp (MLS), bảo đảm truy cập theo cấp độ."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "**DAC – Discretionary Access Control**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Trong DAC, chủ sở hữu tài nguyên quyết định cách chia sẻ, có thể chọn cấp quyền đọc hoặc ghi cho người dùng khác. Hai vấn đề của DAC: (1) không kiểm soát được việc người được chia sẻ có tiếp tục chia sẻ dữ liệu hay không – không kiểm soát được 'luồng thông tin' (information flow); (2) trong nhiều tổ chức, người dùng không được quyền quyết định cách chia sẻ một số loại dữ liệu nhạy cảm (chủ lao động quy định)."
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "DAC Quiz",
+  "text": "Dữ liệu bảng lương (payroll) nhạy cảm, do một nhân viên tạo file. Truy cập file này nên dùng chính sách nào? → **MAC** – vì công ty phải quyết định ai được truy cập, không để cá nhân tự ý chia sẻ."
+ },
+ {
+  "type": "paragraph",
+  "text": "**MAC & An ninh đa cấp (Multi-Level Security – MLS)**"
+ },
+ {
+  "type": "paragraph",
+  "text": "MAC dùng cho cơ quan quân sự/tình báo: dữ liệu có cấp phân loại (classification level) gắn kèm, người dùng được cấp quyền (cleared) ở các cấp khác nhau – Top Secret, Secret, Confidential... Người chỉ được cấp cấp Secret không được truy cập dữ liệu Top Secret. Đây còn gọi là Multilevel Security (MLS)."
+ },
+ {
+  "type": "paragraph",
+  "text": "MAC hạn chế truy cập của subject tới object dựa trên chính sách toàn hệ thống, không cho người dùng toàn quyền kiểm soát truy cập tới tài nguyên họ tạo ra; quyền truy cập do chính sách an ninh hệ thống (admin đặt) quyết định hoàn toàn. Mục tiêu an ninh chính của MLS là Confidentiality (tính bí mật). DAC không đạt được MLS."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Hiện thực MAC bằng Nhãn (Labels)**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Nhãn là yêu cầu then chốt để hiện thực MAC: chỉ ra độ nhạy cảm/phân loại của dữ liệu hoặc mức cấp phép/need-to-know của người dùng. TCB gắn nhãn với mỗi user và object rồi kiểm tra khi có yêu cầu truy cập. Nhãn = (sensitivity level, Compartments)."
+ },
+ {
+  "type": "paragraph",
+  "text": "Ví dụ: L1 = (TS, {nuclear, chemical}); L2 = (S, {nuclear, conventional}). Compartment là các tập hợp chỉ có thứ tự bộ phận (partially ordered). Một nhãn L1 'thống trị' (dominates) L2 khi cấp độ nhạy cảm của L1 ≥ L2 và tập compartment của L1 ⊇ compartment của L2."
+ },
+ {
+  "type": "note",
+  "tone": "tip",
+  "title": "Label Domination Quiz",
+  "text": "L1=(secret,{Asia,Europe}), L2=(top-secret,{Europe,South-America}) → **Không nhãn nào thống trị nhãn kia** (vì cấp độ và compartment không cùng chiều so sánh)."
+ },
+ {
+  "type": "paragraph",
+  "text": "**Mô hình Bell-LaPadula (BLP)**"
+ },
+ {
+  "type": "paragraph",
+  "text": "Giới thiệu năm 1973 khi Không quân Mỹ lo ngại an ninh hệ thống chia sẻ thời gian (nhiều lỗi HĐH, lạm dụng vô ý). Mục tiêu chính: cho phép chứng minh hình thức rằng một hệ thống máy tính có thể xử lý thông tin mật một cách an toàn. BLP là mô hình MAC để đạt MLS, với hai quy tắc nền tảng (tư tưởng cốt lõi): 'No read up' (không đọc lên cấp cao hơn) và 'No write down' (không ghi xuống cấp thấp hơn) nhằm bảo vệ tính bí mật."
+ },
+ {
+  "type": "heading",
+  "text": "RBAC, Rule-Based & ABAC"
+ },
+ {
+  "type": "table",
+  "headers": [
+   "Mô hình",
+   "Đặc điểm"
+  ],
+  "rows": [
+   [
+    "RBAC (Role-Based)",
+    "Cấp quyền dựa trên vị trí cá nhân đảm nhận trong tổ chức; hạn chế truy cập theo cá nhân/nhóm với các chức năng nghiệp vụ đã định. Vai trò thường theo phân cấp; có ràng buộc (constraints) như mutual exclusion, separation of duty, cardinality."
+   ],
+   [
+    "Rule-Based",
+    "Quản trị viên định nghĩa các quy tắc chi phối truy cập, dựa trên điều kiện như thời gian trong ngày hoặc vị trí (ví dụ chỉ cho truy cập tệp trong giờ nhất định)."
+   ],
+   [
+    "ABAC (Attribute-Based)",
+    "Ủy quyền dựa trên điều kiện về thuộc tính của cả tài nguyên và chủ thể. Ba loại thuộc tính: Subject (Name, Organization, Job title); Object (Title, Author, Date); Environment (ngày hiện tại, mức an ninh mạng, hoạt động virus/hacker hiện thời)."
+   ]
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "Trong ABAC, một chính sách (policy) là tập các quy tắc và quan hệ chi phối hành vi được phép trong tổ chức, dựa trên đặc quyền (privileges) của chủ thể và cách tài nguyên được bảo vệ dưới các điều kiện môi trường. Privileges còn gọi là rights, authorizations, entitlements."
+ },
+ {
+  "type": "heading",
+  "text": "Triển khai kiểm soát truy cập"
+ },
+ {
+  "type": "paragraph",
+  "text": "Kiểm soát truy cập là một tiến trình tích hợp vào môi trường IT của tổ chức, có thể liên quan tới hệ thống quản lý danh tính (identity management) và quản lý truy cập (access management). Các hệ thống này cung cấp phần mềm kiểm soát truy cập, CSDL người dùng, và công cụ quản lý chính sách, kiểm toán, thực thi. Khi thêm người dùng, quản trị viên dùng hệ thống cấp phát tự động (automated provisioning) để thiết lập quyền dựa trên khung kiểm soát truy cập, trách nhiệm công việc và luồng công việc. Yêu cầu cốt lõi: least privilege (đặc quyền tối thiểu)."
+ },
+ {
+  "type": "paragraph",
+  "text": "Việc hiện thực kiểm soát truy cập ở tầng HĐH điển hình gồm: ACL trong Linux (dựa trên quyền rwx của owner/group/others, mở rộng bằng setfacl/getfacl) và ACL trong Windows (danh sách kiểm soát truy cập gắn với mỗi đối tượng securable, gồm các ACE – Access Control Entry)."
+ }
+]
