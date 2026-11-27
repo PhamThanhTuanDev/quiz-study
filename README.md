@@ -1,6 +1,6 @@
 # Quiz Study
 
-Nền tảng web học tập và luyện thi trắc nghiệm **nhiều môn**. Hai môn đầu tiên: **Nhập môn lập trình Python** và **Giáo dục quốc phòng và an ninh**. Môn mới được thêm dưới dạng dữ liệu, không cần sửa kiến trúc.
+Nền tảng web học tập và luyện thi trắc nghiệm **nhiều môn**. Môn đang có: **An toàn thông tin** và **Nhập môn lập trình Python** (môn **Giáo dục quốc phòng và an ninh** đã ẩn, D-058). Môn mới được thêm dưới dạng dữ liệu, không cần sửa kiến trúc.
 
 > **Trạng thái:** đã dùng được để học: chọn môn → luyện tập từng bài (biết ngay đúng/sai) hoặc thi thử có giờ, xem lại bài làm, lượt làm gần đây. Dùng tốt trên điện thoại và cài được lên màn hình chính (PWA). Chưa có đăng nhập (Phase 7). Tiến độ: [docs/development-plan.md](docs/development-plan.md).
 
@@ -110,6 +110,8 @@ py -m venv scripts\.venv
 scripts\.venv\Scripts\python -m pip install -r scripts\requirements.txt
 scripts\.venv\Scripts\python scripts\extract_gdqp.py
 node scripts\admin.mjs import gdqp        # backend ở bước 2 phải đang chạy
+scripts\.venv\Scripts\python scripts\build_authored_import.py attt
+node scripts\admin.mjs import attt        # môn An toàn thông tin (câu tự soạn, không cần PDF)
 ```
 
 Giải thích từng bước: [scripts/README.md](scripts/README.md).
