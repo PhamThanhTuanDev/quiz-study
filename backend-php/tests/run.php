@@ -165,6 +165,20 @@ check(str_contains($problems(static function (array &$f): void {
 check(str_contains($problems(static function (array &$f): void {
     $f['chapters'][0]['theory'] = [['type' => 'video', 'text' => 'x']];
 }), 'theory[0].type'), 'khối lý thuyết không hỗ trợ');
+// Hình minh hoạ (D-063).
+check(validate_import(import_file(static function (array &$f): void {
+    $f['chapters'][0]['theory'] = [
+        ['type' => 'flow', 'steps' => [['label' => 'Phòng ngừa'], ['label' => 'Phát hiện', 'note' => 'IDS']], 'caption' => 'Chiến lược'],
+        ['type' => 'layers', 'top' => 'Địa chỉ cao', 'bottom' => 'Địa chỉ thấp', 'items' => [['label' => 'Return address', 'tone' => 'danger']]],
+        ['type' => 'tiles', 'items' => [['title' => 'Bí mật', 'text' => 'Chỉ người được phép', 'icon' => '🔒', 'tone' => 'info']]],
+    ];
+})) === [], 'khối hình minh hoạ hợp lệ');
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['theory'] = [['type' => 'flow', 'steps' => [['label' => 'Một bước']]]];
+}), 'steps: cần ít nhất 2 mục'), 'sơ đồ bước cần ít nhất 2 bước');
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['theory'] = [['type' => 'tiles', 'items' => [['title' => 'A', 'tone' => 'pink']]]];
+}), 'tone: chỉ nhận'), 'màu ô không hỗ trợ');
 check(str_contains($problems(static function (array &$f): void {
     $f['chapters'][0]['theory'] = [['type' => 'table', 'headers' => ['a', 'b'], 'rows' => [['1']]]];
 }), 'có 1 ô nhưng bảng có 2 cột'), 'bảng lệch số cột');
@@ -207,6 +221,10 @@ $rejects = static function (array $question, array $payload): bool {
 check($rejects($multi, ['answerIds' => [4, 99]]) && $rejects($multi, ['answerIds' => []]) && $rejects($multi, ['answerId' => 4]), 'chọn nhiều: id lạ, rỗng hoặc gửi sai trường');
 check($rejects($text, ['text' => '   ']) && $rejects($text, ['text' => str_repeat('a', 501)]) && $rejects($single, ['answerId' => 99]), 'gõ rỗng / quá dài, id không thuộc câu');
 check(!$rejects($single, ['answerId' => 2]), 'câu một đáp án nhận answerId như cũ');
+// Câu hỏi của ngày (D-061): cố định trong ngày, nằm trong phạm vi.
+check(daily_index('attt', '2026-11-28', 491) === daily_index('attt', '2026-11-28', 491), 'câu của ngày cố định trong ngày');
+check(count(array_unique(array_map(static fn (int $d): int => daily_index('attt', sprintf('2026-12-%02d', $d), 491), range(1, 20)))) > 10, 'câu của ngày đổi theo ngày');
+check(daily_index('attt', '2026-11-28', 1) === 0 && daily_index('python', '2026-11-28', 7) < 7, 'câu của ngày trong phạm vi');
 $blank = ['selected_answer_id' => null, 'selected_answer_ids' => null, 'text_answer' => null];
 check(answer_to_store($multi, ['answerId' => null, 'answerIds' => [], 'text' => null], true) === $blank
     && answer_to_store($text, ['answerId' => null, 'answerIds' => null, 'text' => '  '], true) === $blank, 'thi thử: bỏ chọn hết / xoá chữ là bỏ trống');

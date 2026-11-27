@@ -18,6 +18,11 @@ function routes(): array
         ['GET', 'subjects/{slug}/chapters/{chapterId:long}/theory',
             static fn (array $p): array => get_chapter_theory($p['slug'], $p['chapterId'])],
         ['GET', 'subjects/{slug}/reference', static fn (array $p): array => get_reference($p['slug'])],
+        ['POST', 'subjects/{slug}/daily-attempts', static function (array $p): JsonResponse {
+            $date = read_json_object()->date ?? null;
+            $attempt = start_daily_attempt($p['slug'], is_string($date) ? $date : '');
+            return new JsonResponse(201, $attempt, ['Location' => '/api/v1/attempts/' . $attempt['id']]);
+        }],
         ['POST', 'subjects/{slug}/review-attempts', static function (array $p): JsonResponse {
             $attempt = start_review_attempt($p['slug'], read_question_ids());
             return new JsonResponse(201, $attempt, ['Location' => '/api/v1/attempts/' . $attempt['id']]);

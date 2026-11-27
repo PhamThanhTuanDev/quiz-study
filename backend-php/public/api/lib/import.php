@@ -28,8 +28,10 @@ final class ImportError extends RuntimeException
 
 const QUESTION_TYPES = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TEXT_INPUT'];
 /** Khối nội dung của phần lý thuyết (D-059); giao diện hiển thị theo đúng thứ tự trong file. */
-const THEORY_BLOCK_TYPES = ['heading', 'paragraph', 'list', 'table', 'code', 'note'];
+const THEORY_BLOCK_TYPES = ['heading', 'paragraph', 'list', 'table', 'code', 'note', 'flow', 'layers', 'tiles'];
 const NOTE_TONES = ['info', 'tip', 'warning'];
+/** Màu của ô trong hình minh hoạ (D-063). */
+const VISUAL_TONES = ['neutral', 'info', 'success', 'warning', 'danger'];
 const TEXT_ANSWER_MAX = 500;
 const QUESTION_STATUSES = ['DRAFT', 'NEEDS_REVIEW', 'PUBLISHED', 'ARCHIVED'];
 const MEDIA_TYPES = ['image/png', 'image/svg+xml', 'image/webp', 'image/jpeg'];
@@ -369,6 +371,10 @@ function validate_theory(array &$p, string $path, mixed $theory): void
                     $p[] = "$where.ordered: phải là true hoặc false";
                 }
             })(),
+            // Hình minh hoạ vẽ bằng CSS (D-063): sơ đồ các bước, các lớp xếp chồng (ví dụ bộ nhớ), các ô khái niệm.
+            'flow' => validate_visual_items($p, $where, $block, 'steps', 'label', 'note', 2),
+            'layers' => validate_visual_items($p, $where, $block, 'items', 'label', 'note', 1),
+            'tiles' => validate_visual_items($p, $where, $block, 'items', 'title', 'text', 1),
             'table' => (static function () use (&$p, $where, $block): void {
                 check_string_list($p, "$where.headers", $block['headers'] ?? null);
                 $rows = $block['rows'] ?? null;
@@ -385,6 +391,35 @@ function validate_theory(array &$p, string $path, mixed $theory): void
                 }
             })(),
         };
+    }
+}
+
+/**
+ * Danh sách ô của một hình minh hoạ: mỗi ô có tên (bắt buộc), lời giải thích, màu (`tone`) và biểu tượng (`icon`,
+ * vài ký tự, ví dụ emoji), cùng chú thích của cả hình (`caption`). `layers` có thêm nhãn hai đầu `top` / `bottom`.
+ */
+function validate_visual_items(array &$p, string $where, array $block, string $listKey, string $nameKey, string $textKey, int $min): void
+{
+    check_string($p, "$where.caption", $block['caption'] ?? null, 300, false);
+    check_string($p, "$where.top", $block['top'] ?? null, 100, false);
+    check_string($p, "$where.bottom", $block['bottom'] ?? null, 100, false);
+    $items = $block[$listKey] ?? null;
+    if (!is_array($items) || count($items) < $min || !array_is_list($items)) {
+        $p[] = "$where.$listKey: cần ít nhất $min mục";
+        return;
+    }
+    foreach ($items as $i => $item) {
+        $at = "$where.{$listKey}[$i]";
+        if (!is_array($item)) {
+            $p[] = "$at: phải là đối tượng";
+            continue;
+        }
+        check_string($p, "$at.$nameKey", $item[$nameKey] ?? null, 200, true);
+        check_string($p, "$at.$textKey", $item[$textKey] ?? null, 1000, false);
+        check_string($p, "$at.icon", $item['icon'] ?? null, 8, false);
+        if (isset($item['tone']) && !in_array($item['tone'], VISUAL_TONES, true)) {
+            $p[] = "$at.tone: chỉ nhận " . implode(', ', VISUAL_TONES);
+        }
     }
 }
 

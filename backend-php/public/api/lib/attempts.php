@@ -26,6 +26,8 @@ const TEXT_ANSWER_MAX_LENGTH = 500;
 /** Ôn câu làm sai (D-059): tối đa số câu mỗi lượt, và tên đề ẩn của mỗi môn chứa các lượt ôn. */
 const REVIEW_MAX_QUESTIONS = 50;
 const REVIEW_QUIZ_TITLE = 'Ôn lại câu đã làm sai';
+/** Đề ẩn của "Câu hỏi của ngày" (D-061): mỗi ngày một câu, như nhau với mọi người học của môn. */
+const DAILY_QUIZ_TITLE = 'Câu hỏi của ngày';
 
 /** POST /quizzes/{quizId}/attempts: rút câu và tạo lượt làm mới. Thời gian làm bài chỉ áp dụng cho thi thử. */
 function start_attempt(int $quizId): array
@@ -90,21 +92,52 @@ function start_review_attempt(string $slug, array $questionIds): array
     }
     $now = now_micros();
     $publicId = in_transaction(static function () use ($subject, $usable, $now): string {
-        return create_attempt(review_quiz_id((int) $subject['id']), draw_questions($usable, count($usable), true), $now, null);
+        return create_attempt(hidden_quiz_id((int) $subject['id'], REVIEW_QUIZ_TITLE), draw_questions($usable, count($usable), true), $now, null);
     });
     return attempt_response(load_attempt($publicId), $now);
+}
+
+/**
+ * Câu hỏi của ngày (D-061): một lượt luyện tập 1 câu, chọn cố định theo môn + ngày (ngày do trình duyệt gửi, theo giờ
+ * của người học), nên trong một ngày ai cũng gặp cùng một câu và câu đổi khi sang ngày mới.
+ */
+function start_daily_attempt(string $slug, string $date): array
+{
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) !== 1 || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+        throw invalid_answer('date', 'Ngày phải có dạng YYYY-MM-DD');
+    }
+    $subject = find_published_subject($slug);
+    $ids = array_map('intval', array_column(db_all(
+        'SELECT q.id FROM questions q JOIN chapters c ON c.id = q.chapter_id WHERE c.subject_id = ? AND q.status = ? ORDER BY q.id',
+        [$subject['id'], USABLE_STATUS],
+    ), 'id'));
+    if ($ids === []) {
+        throw HttpError::conflict('Môn này chưa có câu hỏi nào.');
+    }
+    $questionId = $ids[daily_index($slug, $date, count($ids))];
+    $now = now_micros();
+    $publicId = in_transaction(static function () use ($subject, $questionId, $now): string {
+        return create_attempt(hidden_quiz_id((int) $subject['id'], DAILY_QUIZ_TITLE), [$questionId], $now, null);
+    });
+    return attempt_response(load_attempt($publicId), $now);
+}
+
+/** Vị trí câu của ngày trong danh sách câu (cố định theo môn + ngày). */
+function daily_index(string $slug, string $date, int $count): int
+{
+    return crc32("$slug|$date") % $count;
 }
 
 /**
  * Đề ẩn chứa các lượt ôn câu sai của một môn: chế độ luyện tập, không thuộc bài nào, không publish nên không hiện
  * trong danh sách đề và không bắt đầu được bằng POST /quizzes/{id}/attempts. Chưa có thì tạo.
  */
-function review_quiz_id(int $subjectId): int
+function hidden_quiz_id(int $subjectId, string $title): int
 {
     $quiz = db_one(
-        "SELECT id FROM quizzes WHERE subject_id = ? AND mode = 'PRACTICE' AND chapter_id IS NULL AND is_published = FALSE
+        "SELECT id FROM quizzes WHERE subject_id = ? AND mode = 'PRACTICE' AND chapter_id IS NULL AND is_published = FALSE AND title = ?
           ORDER BY id LIMIT 1",
-        [$subjectId],
+        [$subjectId, $title],
     );
     if ($quiz !== null) {
         return (int) $quiz['id'];
@@ -112,7 +145,7 @@ function review_quiz_id(int $subjectId): int
     db_execute(
         "INSERT INTO quizzes (subject_id, chapter_id, title, mode, question_count, time_limit_minutes, shuffle_questions, is_published)
          VALUES (?, NULL, ?, 'PRACTICE', ?, NULL, TRUE, FALSE)",
-        [$subjectId, REVIEW_QUIZ_TITLE, REVIEW_MAX_QUESTIONS],
+        [$subjectId, $title, REVIEW_MAX_QUESTIONS],
     );
     return (int) db()->lastInsertId();
 }
@@ -310,8 +343,9 @@ function load_attempt(string $publicId, bool $forUpdate = false): array
         'quiz_id' => (int) $attempt['quiz_id'],
         'quiz_title' => $quiz['title'],
         'mode' => $quiz['mode'],
-        // Đề ẩn duy nhất là đề "Ôn lại câu đã làm sai" (review_quiz_id): "Làm lại" của nó là ôn lại các câu còn sai.
-        'is_review' => !(bool) $quiz['is_published'],
+        // Đề ẩn chỉ có "Ôn lại câu đã làm sai" và "Câu hỏi của ngày" (hidden_quiz_id).
+        'is_review' => !(bool) $quiz['is_published'] && $quiz['title'] === REVIEW_QUIZ_TITLE,
+        'is_daily' => !(bool) $quiz['is_published'] && $quiz['title'] === DAILY_QUIZ_TITLE,
         'subject_slug' => $quiz['slug'],
         'subject_name' => $quiz['name'],
         'status' => $attempt['status'],
@@ -441,6 +475,7 @@ function attempt_response(array $attempt, int $now): array
         'quizTitle' => $attempt['quiz_title'],
         'mode' => $attempt['mode'],
         'review' => $attempt['is_review'],
+        'daily' => $attempt['is_daily'],
         'subjectSlug' => $attempt['subject_slug'],
         'subjectName' => $attempt['subject_name'],
         'status' => $attempt['status'],
