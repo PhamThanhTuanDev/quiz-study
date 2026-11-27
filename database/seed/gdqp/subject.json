@@ -9,7 +9,7 @@
     "code": null,
     "description": null,
     "displayOrder": 1,
-    "published": true
+    "published": false
   },
   "chapters": [
     { "number": 1, "title": "Đối tượng, nhiệm vụ, phương pháp nghiên cứu môn học", "expectedQuestions": 6 },
