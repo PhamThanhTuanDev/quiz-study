@@ -141,18 +141,52 @@ function StudyQuestionCard({ question, total, ref }: StudyQuestionCardProps) {
           Câu {question.order}/{total}
         </h2>
         {question.authored && <AuthoredBadge />}
+        {question.type === 'MULTIPLE_CHOICE' && <TypeLabel>Chọn nhiều đáp án</TypeLabel>}
+        {question.type === 'TEXT_INPUT' && <TypeLabel>Gõ câu trả lời</TypeLabel>}
       </div>
       <p className="text-base whitespace-pre-line sm:text-lg">{question.content}</p>
       {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
-      <ul className={hasImageAnswers(question.answers) ? 'grid gap-2 sm:grid-cols-2' : 'space-y-2'} aria-label="Các phương án">
-        {question.answers.map((answer, index) => (
-          <StudyAnswerRow key={answer.id} answer={answer} letter={String.fromCharCode(65 + index)} />
-        ))}
-      </ul>
+      {question.type === 'TEXT_INPUT' ? (
+        // Câu gõ câu trả lời: "phương án" là các cách viết được chấp nhận (D-059).
+        <div className="rounded-lg border border-success bg-success-soft p-3">
+          <p className="text-sm font-medium text-success">
+            {question.answers.length === 1 ? 'Đáp án' : 'Đáp án (một trong các cách viết)'}
+          </p>
+          <ul className="mt-1 space-y-1">
+            {question.answers.map((answer) => (
+              <li key={answer.id}>
+                <code className="font-mono text-sm break-all">{answer.content}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <ul className={hasImageAnswers(question.answers) ? 'grid gap-2 sm:grid-cols-2' : 'space-y-2'} aria-label="Các phương án">
+          {question.answers.map((answer, index) => (
+            <StudyAnswerRow key={answer.id} answer={answer} letter={String.fromCharCode(65 + index)} />
+          ))}
+        </ul>
+      )}
+      {question.hint && (
+        <p className="rounded-lg border border-warning bg-warning-soft p-3 text-sm whitespace-pre-line">
+          <span className="font-semibold text-warning">
+            <span aria-hidden="true">💡</span> Mẹo nhớ:
+          </span>{' '}
+          {question.hint}
+        </p>
+      )}
       {question.explanation && (
         <p className="rounded-lg border border-line bg-canvas p-3 text-sm whitespace-pre-line">{question.explanation}</p>
       )}
     </article>
+  )
+}
+
+function TypeLabel({ children }: { children: string }) {
+  return (
+    <span className="rounded-full border border-primary bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+      {children}
+    </span>
   )
 }
 

@@ -7,11 +7,19 @@ import Card from '../components/Card'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import { useAsync } from '../hooks/useAsync'
-import { useStartAttempt, type StartAttemptControls } from '../hooks/useStartAttempt'
+import { REVIEW_PENDING, useStartAttempt, type StartAttemptControls } from '../hooks/useStartAttempt'
+import {
+  chapterProgress,
+  countWrong,
+  useSubjectProgress,
+  wrongQuestionIds,
+  type ChapterProgress,
+  type SubjectProgress,
+} from '../services/progressStore'
 import { getQuizzes } from '../services/quizService'
 import { getSubject } from '../services/subjectService'
 import type { QuizSummary } from '../types/quiz'
-import type { SubjectDetail } from '../types/subject'
+import type { ChapterSummary, SubjectDetail } from '../types/subject'
 import NotFoundPage from './NotFoundPage'
 
 interface SubjectWithQuizzes {
@@ -46,6 +54,7 @@ export default function SubjectPage() {
 function SubjectDetails({ subject, quizzes }: SubjectWithQuizzes) {
   const chaptersHeadingId = useId()
   const starter = useStartAttempt()
+  const progress = useSubjectProgress(subject.slug)
   const exam = quizzes.find((quiz) => quiz.mode === 'EXAM' && quiz.chapterId === null)
   const practiceByChapter = new Map(
     quizzes.filter((quiz) => quiz.mode === 'PRACTICE' && quiz.chapterId !== null).map((quiz) => [quiz.chapterId, quiz]),
@@ -68,6 +77,20 @@ function SubjectDetails({ subject, quizzes }: SubjectWithQuizzes) {
 
       {starter.error && <ErrorState title="Không bắt đầu được bài làm" message={starter.error} />}
 
+      <ProgressCard subject={subject} progress={progress} starter={starter} />
+
+      {subject.referenceCount > 0 && (
+        <Card title="Tra cứu & thẻ ghi nhớ">
+          <p className="text-muted">
+            {subject.referenceCount} mục tra cứu (lệnh, thuật ngữ) · tìm nhanh, học thuộc bằng thẻ lật · đã nhớ{' '}
+            {progress.remembered.length}/{subject.referenceCount}
+          </p>
+          <ButtonLink className="mt-4" variant="secondary" to={`/subjects/${subject.slug}/reference`}>
+            Mở bảng tra cứu
+          </ButtonLink>
+        </Card>
+      )}
+
       {exam && exam.questionCount > 0 && <ExamCard exam={exam} starter={starter} />}
 
       <section aria-labelledby={chaptersHeadingId}>
@@ -75,7 +98,8 @@ function SubjectDetails({ subject, quizzes }: SubjectWithQuizzes) {
           Các bài
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Học: xem câu hỏi kèm đáp án đúng. Luyện tập: trả lời câu nào biết ngay câu đó đúng hay sai.
+          Lý thuyết: đọc tóm tắt bài. Học: xem câu hỏi kèm đáp án đúng. Luyện tập: trả lời câu nào biết ngay câu đó
+          đúng hay sai.
         </p>
         {subject.chapters.length === 0 ? (
           <div className="mt-3">
@@ -86,14 +110,36 @@ function SubjectDetails({ subject, quizzes }: SubjectWithQuizzes) {
             {subject.chapters.map((chapter) => {
               const practice = practiceByChapter.get(chapter.id)
               const practiceLabel = starter.pendingQuizId === practice?.id ? 'Đang tạo…' : 'Luyện tập'
+              const done = chapterProgress(progress, chapter.id)
+              const theoryRead = progress.theoryRead.includes(chapter.id)
+              const wrongIds = done.wrong > 0 ? wrongQuestionIds(progress, chapter.id) : []
               return (
-                <li key={chapter.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
-                  <div className="min-w-0 flex-1">
+                <li key={chapter.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4">
+                  <div className="min-w-0 flex-1 basis-64">
                     {chapter.code && <p className="text-sm font-semibold text-primary">{chapter.code}</p>}
                     <p>{chapter.title}</p>
-                    <p className="text-sm text-muted">{chapter.questionCount} câu</p>
+                    <ChapterProgressLine chapter={chapter} done={done} theoryRead={theoryRead} />
+                    {wrongIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => void starter.startReview(subject.slug, wrongIds)}
+                        disabled={starter.pendingQuizId !== null}
+                        className="mt-1 inline-flex min-h-9 items-center text-sm font-medium text-danger hover:underline disabled:opacity-60"
+                      >
+                        Ôn {wrongIds.length} câu sai của bài này
+                      </button>
+                    )}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {chapter.hasTheory && (
+                      <ButtonLink
+                        variant="secondary"
+                        to={`/subjects/${subject.slug}/chapters/${chapter.id}/theory`}
+                        aria-label={`Lý thuyết ${chapter.title}`}
+                      >
+                        {theoryRead ? '✓ Lý thuyết' : 'Lý thuyết'}
+                      </ButtonLink>
+                    )}
                     {chapter.questionCount > 0 && (
                       <ButtonLink
                         variant="secondary"
@@ -122,6 +168,84 @@ function SubjectDetails({ subject, quizzes }: SubjectWithQuizzes) {
           </ol>
         )}
       </section>
+    </div>
+  )
+}
+
+/** Tiến độ cả môn trên trình duyệt này (D-060) và nút ôn lại các câu đã làm sai. */
+function ProgressCard({ subject, progress, starter }: { subject: SubjectDetail; progress: SubjectProgress; starter: StartAttemptControls }) {
+  const totals = subject.chapters.reduce(
+    (sum, chapter) => {
+      const done = chapterProgress(progress, chapter.id)
+      return { answered: sum.answered + done.answered, correct: sum.correct + done.correct }
+    },
+    { answered: 0, correct: 0 },
+  )
+  const wrong = countWrong(progress)
+  const wrongIds = wrongQuestionIds(progress)
+  if (totals.answered === 0 && progress.theoryRead.length === 0) {
+    return (
+      <Card title="Tiến độ của bạn">
+        <p className="text-muted">
+          Chưa làm câu nào. Bắt đầu từ phần Lý thuyết hoặc Luyện tập của bài 1; tiến độ và câu làm sai được lưu trên trình
+          duyệt này.
+        </p>
+      </Card>
+    )
+  }
+  return (
+    <Card title="Tiến độ của bạn">
+      <ProgressBar value={totals.correct} max={subject.questionCount} label="Câu đã làm đúng của cả môn" />
+      <p className="mt-2 text-sm text-muted">
+        Đã làm {totals.answered}/{subject.questionCount} câu · đúng {totals.correct} · đang sai {wrong} · đã đọc lý thuyết{' '}
+        {progress.theoryRead.length}/{subject.chapters.filter((chapter) => chapter.hasTheory).length} bài
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button onClick={() => void starter.startReview(subject.slug, wrongIds)} disabled={wrongIds.length === 0 || starter.pendingQuizId !== null}>
+          {starter.pendingQuizId === REVIEW_PENDING
+            ? 'Đang tạo…'
+            : wrongIds.length === 0
+              ? 'Không có câu sai để ôn'
+              : `Ôn lại ${wrongIds.length} câu làm sai`}
+        </Button>
+        <span className="text-sm text-muted">Làm đúng lại thì câu đó ra khỏi danh sách câu sai.</span>
+      </div>
+    </Card>
+  )
+}
+
+function ChapterProgressLine({ chapter, done, theoryRead }: { chapter: ChapterSummary; done: ChapterProgress; theoryRead: boolean }) {
+  if (done.answered === 0) {
+    return (
+      <p className="text-sm text-muted">
+        {chapter.questionCount} câu{chapter.hasTheory && (theoryRead ? ' · đã đọc lý thuyết' : '')}
+      </p>
+    )
+  }
+  return (
+    <div className="mt-1 max-w-sm space-y-1">
+      <ProgressBar value={done.correct} max={chapter.questionCount} label={`Tiến độ ${chapter.title}`} />
+      <p className="text-sm text-muted">
+        Đã làm {done.answered}/{chapter.questionCount} · đúng {done.correct}
+        {done.wrong > 0 && ` · sai ${done.wrong}`}
+      </p>
+    </div>
+  )
+}
+
+function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
+  const percent = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={`${percent}%`}
+      className="h-2 overflow-hidden rounded-full bg-canvas ring-1 ring-line"
+    >
+      <div className="h-full rounded-full bg-success" style={{ width: `${percent}%` }} />
     </div>
   )
 }

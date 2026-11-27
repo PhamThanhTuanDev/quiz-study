@@ -14,6 +14,8 @@ const LOOPS: StudyChapter = {
     {
       questionId: 11,
       order: 1,
+      type: 'SINGLE_CHOICE',
+      hint: null,
       content: 'Đoạn code sau in ra gì?',
       codeSnippet: 'for i in range(3):\n    print(i)',
       answers: [
@@ -28,6 +30,8 @@ const LOOPS: StudyChapter = {
     {
       questionId: 12,
       order: 2,
+      type: 'SINGLE_CHOICE',
+      hint: null,
       content: 'Lệnh nào thoát khỏi vòng lặp?',
       codeSnippet: null,
       answers: [

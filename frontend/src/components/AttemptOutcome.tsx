@@ -7,7 +7,10 @@ const SCORE_FORMAT = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, 
 
 interface RestartProps {
   subjectSlug: string
-  onRestart: () => void
+  /** null: không có gì để làm tiếp (ôn câu sai mà không còn câu nào sai): ẩn nút. */
+  onRestart: (() => void) | null
+  /** Thay chữ mặc định của nút ("Làm lại" / "Luyện tiếp"), ví dụ lượt ôn câu sai. */
+  restartLabel?: string
   restarting: boolean
 }
 
@@ -39,7 +42,7 @@ export function ExamOutcome({ result, status, onReviewNextMistake, ...restart }:
           Xem câu sai tiếp theo
         </Button>
       )}
-      <RestartActions restartLabel="Làm lại" backLabel="Về trang môn" {...restart} />
+      <RestartActions backLabel="Về trang môn" {...restart} restartLabel={restart.restartLabel ?? 'Làm lại'} />
     </Card>
   )
 }
@@ -49,12 +52,19 @@ interface PracticeOutcomeProps extends RestartProps {
 }
 
 /** Luyện tập làm hết câu của lượt: không chấm điểm (D-037), chỉ gợi ý luyện tiếp. */
-export function PracticeOutcome({ questionCount, subjectSlug, onRestart, restarting }: PracticeOutcomeProps) {
+export function PracticeOutcome({ questionCount, subjectSlug, onRestart, restartLabel, restarting }: PracticeOutcomeProps) {
   return (
     <Card title="Đã làm hết lượt này">
-      <p>Bạn đã trả lời cả {questionCount} câu. Luyện tiếp để làm một lượt câu hỏi mới của bài này.</p>
+      <p>
+        Bạn đã trả lời cả {questionCount} câu.{' '}
+        {restartLabel === undefined
+          ? 'Luyện tiếp để làm một lượt câu hỏi mới của bài này.'
+          : onRestart === null
+            ? 'Không còn câu nào sai, làm tốt lắm!'
+            : 'Câu làm đúng đã được bỏ khỏi danh sách câu sai.'}
+      </p>
       <RestartActions
-        restartLabel="Luyện tiếp"
+        restartLabel={restartLabel ?? 'Luyện tiếp'}
         backLabel="Chọn bài khác"
         subjectSlug={subjectSlug}
         onRestart={onRestart}
@@ -64,7 +74,7 @@ export function PracticeOutcome({ questionCount, subjectSlug, onRestart, restart
   )
 }
 
-interface RestartActionsProps extends RestartProps {
+interface RestartActionsProps extends Omit<RestartProps, 'restartLabel'> {
   restartLabel: string
   backLabel: string
 }
@@ -72,9 +82,11 @@ interface RestartActionsProps extends RestartProps {
 function RestartActions({ restartLabel, backLabel, subjectSlug, onRestart, restarting }: RestartActionsProps) {
   return (
     <div className="mt-4 flex flex-wrap gap-3">
-      <Button onClick={onRestart} disabled={restarting}>
-        {restarting ? 'Đang tạo lượt mới…' : restartLabel}
-      </Button>
+      {onRestart && (
+        <Button onClick={onRestart} disabled={restarting}>
+          {restarting ? 'Đang tạo lượt mới…' : restartLabel}
+        </Button>
+      )}
       <ButtonLink to={`/subjects/${subjectSlug}`} variant="secondary">
         {backLabel}
       </ButtonLink>

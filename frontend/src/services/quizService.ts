@@ -1,4 +1,4 @@
-import type { Attempt, QuizSummary, SaveAnswerResult } from '../types/quiz'
+import type { AnswerPayload, Attempt, QuizSummary, SaveAnswerResult } from '../types/quiz'
 import { apiGet, apiPost, apiPut } from './apiClient'
 
 export function getQuizzes(subjectSlug: string, signal?: AbortSignal): Promise<QuizSummary[]> {
@@ -15,8 +15,14 @@ export function getAttempt(attemptId: string, signal?: AbortSignal): Promise<Att
   return apiGet<Attempt>(`/attempts/${encodeURIComponent(attemptId)}`, signal)
 }
 
-export function saveAnswer(attemptId: string, questionId: number, answerId: number): Promise<SaveAnswerResult> {
-  return apiPut<SaveAnswerResult>(`/attempts/${encodeURIComponent(attemptId)}/answers/${questionId}`, { answerId })
+/** Lưu câu trả lời theo loại câu: `{answerId}`, `{answerIds}` (chọn nhiều) hoặc `{text}` (gõ câu trả lời). */
+export function saveAnswer(attemptId: string, questionId: number, payload: AnswerPayload): Promise<SaveAnswerResult> {
+  return apiPut<SaveAnswerResult>(`/attempts/${encodeURIComponent(attemptId)}/answers/${questionId}`, payload)
+}
+
+/** Ôn lại các câu đã làm sai (D-060): một lượt luyện tập gồm đúng các câu này, không giới hạn thời gian. */
+export function startReviewAttempt(subjectSlug: string, questionIds: number[]): Promise<Attempt> {
+  return apiPost<Attempt>(`/subjects/${encodeURIComponent(subjectSlug)}/review-attempts`, { questionIds })
 }
 
 /** Nộp bài thi thử; trả về lượt làm đã chấm. */

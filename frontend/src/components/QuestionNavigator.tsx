@@ -1,3 +1,4 @@
+import { isAnswered } from '../services/progressStore'
 import type { AttemptQuestion } from '../types/quiz'
 
 /**
@@ -5,7 +6,7 @@ import type { AttemptQuestion } from '../types/quiz'
  * trang Học (D-051) chỉ có số câu nên mọi ô hiện như "chưa trả lời".
  */
 export type NavigatorQuestion = Pick<AttemptQuestion, 'questionId' | 'order'> &
-  Partial<Pick<AttemptQuestion, 'selectedAnswerId' | 'feedback'>>
+  Partial<Pick<AttemptQuestion, 'selectedAnswerId' | 'selectedAnswerIds' | 'textAnswer' | 'feedback'>>
 
 interface QuestionNavigatorProps {
   questions: NavigatorQuestion[]
@@ -67,7 +68,7 @@ export default function QuestionNavigator({ questions, currentIndex, onSelect, s
 }
 
 function stateOf(question: NavigatorQuestion): QuestionState {
-  const answered = question.selectedAnswerId != null
+  const answered = isAnswered(question)
   if (question.feedback) {
     if (question.feedback.correct) return 'correct'
     return answered ? 'wrong' : 'skipped'

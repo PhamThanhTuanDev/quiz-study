@@ -15,6 +15,7 @@ import { useFocusOnChange } from '../hooks/useFocusOnChange'
 import { useHotkey } from '../hooks/useHotkey'
 import { useQuizAttempt } from '../hooks/useQuizAttempt'
 import { useStartAttempt } from '../hooks/useStartAttempt'
+import { isAnswered, useSubjectProgress, wrongQuestionIds } from '../services/progressStore'
 import { getAttempt } from '../services/quizService'
 import { forgetAttempt } from '../services/recentAttempts'
 import type { Attempt } from '../types/quiz'
@@ -54,7 +55,7 @@ function AttemptView({ initial }: { initial: Attempt }) {
 }
 
 function AttemptContent({ initial }: { initial: Attempt }) {
-  const { attempt, currentIndex, goTo, choose, checkingQuestionIds, submit, submitting, error } =
+  const { attempt, currentIndex, goTo, answer, checkingQuestionIds, submit, submitting, error } =
     useQuizAttempt(initial)
   const restart = useStartAttempt()
   const [confirming, setConfirming] = useState(false)
@@ -62,7 +63,7 @@ function AttemptContent({ initial }: { initial: Attempt }) {
   const isExam = attempt.mode === 'EXAM'
   const finished = attempt.status !== 'IN_PROGRESS'
   const total = attempt.questions.length
-  const answeredCount = attempt.questions.filter((question) => question.selectedAnswerId !== null).length
+  const answeredCount = attempt.questions.filter(isAnswered).length
   const practiceDone = !isExam && answeredCount === total
   const showTimerBar = isExam && !finished && attempt.remainingSeconds !== null
   const question = attempt.questions[currentIndex]
@@ -70,9 +71,17 @@ function AttemptContent({ initial }: { initial: Attempt }) {
   // Vừa nộp bài / vừa làm hết lượt luyện tập: nút đang focus biến mất, nên đưa focus tới kết quả.
   const outcomeRef = useFocusOnChange<HTMLDivElement>(finished || practiceDone)
 
+  const progress = useSubjectProgress(attempt.subjectSlug)
+  // Lượt ôn câu sai: "Làm lại" là ôn tiếp các câu vẫn còn sai (câu vừa làm đúng đã ra khỏi danh sách).
+  const stillWrong = attempt.review ? wrongQuestionIds(progress) : []
   const restartProps = {
     subjectSlug: attempt.subjectSlug,
-    onRestart: () => void restart.start(attempt.quizId),
+    onRestart: attempt.review
+      ? stillWrong.length > 0
+        ? () => void restart.startReview(attempt.subjectSlug, stillWrong)
+        : null
+      : () => void restart.start(attempt.quizId),
+    restartLabel: attempt.review ? `Ôn tiếp ${stillWrong.length} câu còn sai` : undefined,
     restarting: restart.pendingQuizId !== null,
   }
   const nextMistake = nextMistakeIndex(attempt, currentIndex)
@@ -138,7 +147,7 @@ function AttemptContent({ initial }: { initial: Attempt }) {
               mode={attempt.mode}
               locked={finished}
               checking={checkingQuestionIds.has(question.questionId)}
-              onChoose={(answerId) => void choose(question.questionId, answerId)}
+              onAnswer={(payload) => void answer(question.questionId, payload)}
               headingRef={questionHeadingRef}
             />
           </div>

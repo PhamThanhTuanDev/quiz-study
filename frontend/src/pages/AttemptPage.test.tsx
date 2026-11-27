@@ -9,6 +9,8 @@ function question(questionId: number, order: number, extra: Partial<AttemptQuest
   return {
     questionId,
     order,
+    chapterId: 1,
+    type: 'SINGLE_CHOICE',
     content: `Nội dung câu ${order}`,
     codeSnippet: null,
     answers: [
@@ -16,6 +18,9 @@ function question(questionId: number, order: number, extra: Partial<AttemptQuest
       { id: questionId * 10 + 2, content: `Phương án 2 của câu ${order}`, blanks: null, imageUrl: null },
     ],
     selectedAnswerId: null,
+    selectedAnswerIds: null,
+    textAnswer: null,
+    hint: null,
     feedback: null,
     authored: false,
     sectionTitle: null,
@@ -29,6 +34,7 @@ function attempt(extra: Partial<Attempt>): Attempt {
     quizId: 7,
     quizTitle: 'Luyện tập: Hàm',
     mode: 'PRACTICE',
+    review: false,
     subjectSlug: 'python',
     subjectName: 'Nhập môn lập trình Python',
     status: 'IN_PROGRESS',
@@ -96,7 +102,7 @@ describe('AttemptPage – luyện tập', () => {
       'PUT /api/v1/attempts/luot-1/answers/1': {
         questionId: 1,
         selectedAnswerId: 12,
-        feedback: { correct: false, correctAnswerId: 11, explanation: null },
+        feedback: { correct: false, correctAnswerId: 11, correctAnswerIds: [11], acceptedAnswers: [], explanation: null },
       },
     })
     renderRoute('/attempts/luot-1')
@@ -125,7 +131,7 @@ describe('AttemptPage – luyện tập', () => {
 
   it('offers another round when every question has been answered, without any score', async () => {
     const answered = (id: number, order: number) =>
-      question(id, order, { selectedAnswerId: id * 10 + 1, feedback: { correct: true, correctAnswerId: id * 10 + 1, explanation: null } })
+      question(id, order, { selectedAnswerId: id * 10 + 1, feedback: { correct: true, correctAnswerId: id * 10 + 1, correctAnswerIds: [id * 10 + 1], acceptedAnswers: [], explanation: null } })
     const done = attempt({ questions: [answered(1, 1), answered(2, 2)] })
     const next = attempt({ id: 'luot-2', questions: [question(5, 1, { content: 'Câu của lượt mới' })] })
     mockApi({
@@ -180,8 +186,8 @@ describe('AttemptPage – thi thử', () => {
       status: 'SUBMITTED',
       remainingSeconds: null,
       questions: [
-        question(1, 1, { selectedAnswerId: 11, feedback: { correct: true, correctAnswerId: 11, explanation: null } }),
-        question(2, 2, { feedback: { correct: false, correctAnswerId: 22, explanation: 'Vì lý do X.' } }),
+        question(1, 1, { selectedAnswerId: 11, feedback: { correct: true, correctAnswerId: 11, correctAnswerIds: [11], acceptedAnswers: [], explanation: null } }),
+        question(2, 2, { feedback: { correct: false, correctAnswerId: 22, correctAnswerIds: [22], acceptedAnswers: [], explanation: 'Vì lý do X.' } }),
       ],
       result: { correctCount: 1, unansweredCount: 1, totalQuestions: 2, score: 5, submittedAt: '2026-10-01T03:10:00Z' },
     })
@@ -224,8 +230,8 @@ describe('AttemptPage – thi thử', () => {
       status: 'SUBMITTED',
       remainingSeconds: null,
       questions: [
-        question(1, 1, { feedback: { correct: false, correctAnswerId: 11, explanation: null } }),
-        question(2, 2, { feedback: { correct: false, correctAnswerId: 21, explanation: null } }),
+        question(1, 1, { feedback: { correct: false, correctAnswerId: 11, correctAnswerIds: [11], acceptedAnswers: [], explanation: null } }),
+        question(2, 2, { feedback: { correct: false, correctAnswerId: 21, correctAnswerIds: [21], acceptedAnswers: [], explanation: null } }),
       ],
       result: { correctCount: 0, unansweredCount: 2, totalQuestions: 2, score: 0, submittedAt: '2026-10-01T03:10:00Z' },
     })
@@ -242,8 +248,8 @@ describe('AttemptPage – thi thử', () => {
       status: 'SUBMITTED',
       remainingSeconds: null,
       questions: [
-        question(1, 1, { selectedAnswerId: 11, feedback: { correct: true, correctAnswerId: 11, explanation: null } }),
-        question(2, 2, { selectedAnswerId: 21, feedback: { correct: true, correctAnswerId: 21, explanation: null } }),
+        question(1, 1, { selectedAnswerId: 11, feedback: { correct: true, correctAnswerId: 11, correctAnswerIds: [11], acceptedAnswers: [], explanation: null } }),
+        question(2, 2, { selectedAnswerId: 21, feedback: { correct: true, correctAnswerId: 21, correctAnswerIds: [21], acceptedAnswers: [], explanation: null } }),
       ],
       result: { correctCount: 2, unansweredCount: 0, totalQuestions: 2, score: 10, submittedAt: '2026-10-01T03:10:00Z' },
     })
@@ -386,7 +392,7 @@ describe('AttemptPage – phím tắt', () => {
   const checked = {
     questionId: 1,
     selectedAnswerId: 11,
-    feedback: { correct: true, correctAnswerId: 11, explanation: null },
+    feedback: { correct: true, correctAnswerId: 11, correctAnswerIds: [11], acceptedAnswers: [], explanation: null },
   }
 
   function putCalls(fetchMock: ReturnType<typeof mockApi>) {

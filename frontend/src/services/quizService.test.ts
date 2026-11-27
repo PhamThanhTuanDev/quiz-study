@@ -32,7 +32,7 @@ describe('quizService', () => {
     const fetchMock = stubFetch()
 
     await getAttempt('a b')
-    await saveAnswer('id-1', 7, 30)
+    await saveAnswer('id-1', 7, { answerId: 30 })
     await submitAttempt('id-1')
 
     expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/attempts/a%20b', expect.objectContaining({ method: 'GET' }))

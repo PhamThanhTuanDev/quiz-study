@@ -1,11 +1,18 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { startAttempt } from '../services/quizService'
+import { ApiError } from '../services/apiClient'
+import { forgetQuestions } from '../services/progressStore'
+import { startAttempt, startReviewAttempt } from '../services/quizService'
 import { toUserMessage } from './useAsync'
+
+/** Giá trị của `pendingQuizId` khi đang tạo lượt ôn câu sai (lượt này không thuộc đề nào hiện trên trang). */
+export const REVIEW_PENDING = -1
 
 export interface StartAttemptControls {
   /** Tạo lượt làm mới cho đề rồi chuyển tới trang làm bài. */
   start: (quizId: number) => Promise<void>
+  /** Tạo lượt ôn lại các câu đã làm sai (D-060) rồi chuyển tới trang làm bài. */
+  startReview: (subjectSlug: string, questionIds: number[]) => Promise<void>
   /** Đề đang được tạo lượt làm (để hiện "Đang tạo…" và khoá các nút); null nếu không có. */
   pendingQuizId: number | null
   /** Thông điệp lỗi tiếng Việt khi không tạo được lượt làm. */
@@ -32,5 +39,22 @@ export function useStartAttempt(): StartAttemptControls {
     [navigate],
   )
 
-  return { start, pendingQuizId, error }
+  const startReview = useCallback(
+    async (subjectSlug: string, questionIds: number[]) => {
+      setPendingQuizId(REVIEW_PENDING)
+      setError(null)
+      try {
+        const attempt = await startReviewAttempt(subjectSlug, questionIds)
+        navigate(`/attempts/${attempt.id}`)
+      } catch (startError) {
+        // 409: các câu này không còn trong môn (nội dung đã được cập nhật): bỏ khỏi danh sách câu sai.
+        if (startError instanceof ApiError && startError.status === 409) forgetQuestions(subjectSlug, questionIds)
+        setError(toUserMessage(startError))
+        setPendingQuizId(null)
+      }
+    },
+    [navigate],
+  )
+
+  return { start, startReview, pendingQuizId, error }
 }

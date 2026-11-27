@@ -17,6 +17,8 @@ export interface ChapterSummary {
   title: string
   displayOrder: number
   questionCount: number
+  /** Bài có phần lý thuyết (D-059). */
+  hasTheory: boolean
 }
 
 /** Chi tiết môn kèm các bài (khớp SubjectDetailResponse ở backend). */
@@ -26,5 +28,7 @@ export interface SubjectDetail {
   code: string | null
   description: string | null
   questionCount: number
+  /** Số mục của bảng tra cứu (D-059); 0: môn không có bảng tra cứu. */
+  referenceCount: number
   chapters: ChapterSummary[]
 }

@@ -1,3 +1,5 @@
+import type { QuestionType } from './quiz'
+
 /** Một phương án trong chế độ "Học" (khớp StudyAnswerResponse): có luôn đúng / sai để tô đáp án đúng. */
 export interface StudyAnswer {
   id: number
@@ -13,7 +15,10 @@ export interface StudyAnswer {
 export interface StudyQuestion {
   questionId: number
   order: number
+  /** Câu gõ câu trả lời: các phương án là đáp án chấp nhận, đều đúng (D-059). */
+  type: QuestionType
   content: string
+  hint: string | null
   codeSnippet: string | null
   answers: StudyAnswer[]
   /** Giải thích / ghi chú "Đã sửa so với tài liệu"; có thể không có. */

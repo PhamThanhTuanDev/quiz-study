@@ -11,9 +11,10 @@ const GDQP: SubjectDetail = {
   code: null,
   description: null,
   questionCount: 36,
+  referenceCount: 0,
   chapters: [
-    { id: 1, code: 'Bài 1', title: 'Đối tượng, nhiệm vụ, phương pháp nghiên cứu môn học', displayOrder: 1, questionCount: 6 },
-    { id: 2, code: 'Bài 2', title: 'Quan điểm cơ bản', displayOrder: 2, questionCount: 30 },
+    { id: 1, code: 'Bài 1', title: 'Đối tượng, nhiệm vụ, phương pháp nghiên cứu môn học', displayOrder: 1, questionCount: 6, hasTheory: false },
+    { id: 2, code: 'Bài 2', title: 'Quan điểm cơ bản', displayOrder: 2, questionCount: 30, hasTheory: false },
   ],
 }
 
@@ -28,6 +29,7 @@ const NEW_ATTEMPT: Attempt = {
   quizId: 32,
   quizTitle: 'Luyện tập: Bài 2',
   mode: 'PRACTICE',
+  review: false,
   subjectSlug: 'gdqp',
   subjectName: GDQP.name,
   status: 'IN_PROGRESS',
@@ -35,7 +37,7 @@ const NEW_ATTEMPT: Attempt = {
   expiresAt: null,
   remainingSeconds: null,
   questions: [
-    { questionId: 9, order: 1, content: 'Câu hỏi đầu tiên', codeSnippet: null, answers: [{ id: 1, content: 'A', blanks: null, imageUrl: null }, { id: 2, content: 'B', blanks: null, imageUrl: null }], selectedAnswerId: null, feedback: null, authored: false, sectionTitle: null },
+    { questionId: 9, order: 1, chapterId: 2, type: 'SINGLE_CHOICE', content: 'Câu hỏi đầu tiên', codeSnippet: null, answers: [{ id: 1, content: 'A', blanks: null, imageUrl: null }, { id: 2, content: 'B', blanks: null, imageUrl: null }], selectedAnswerId: null, selectedAnswerIds: null, textAnswer: null, hint: null, feedback: null, authored: false, sectionTitle: null },
   ],
   result: null,
 }

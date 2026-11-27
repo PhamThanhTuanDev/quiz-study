@@ -3,6 +3,10 @@ import { highlightCode, type CodeTokenKind } from './codeHighlight'
 
 interface CodeBlockProps {
   code: string
+  /** false: không tô màu cú pháp Python (ví dụ lệnh shell trong phần lý thuyết). Mặc định true. */
+  highlight?: boolean
+  /** Tên vùng cho trình đọc màn hình; mặc định "Đoạn code". */
+  label?: string
 }
 
 // Viết đủ tên class (không ghép chuỗi) để Tailwind tìm thấy khi build.
@@ -24,13 +28,13 @@ const TOKEN_CLASS: Record<CodeTokenKind, string> = {
  * trên điện thoại), tô màu cú pháp giống VS Code (D-047). tabIndex={0}: người dùng bàn phím cũng cuộn ngang
  * được bằng phím mũi tên.
  */
-export default function CodeBlock({ code }: CodeBlockProps) {
-  const tokens = useMemo(() => highlightCode(code), [code])
+export default function CodeBlock({ code, highlight = true, label = 'Đoạn code' }: CodeBlockProps) {
+  const tokens = useMemo(() => (highlight ? highlightCode(code) : [{ kind: 'plain' as const, text: code }]), [code, highlight])
   return (
     <pre
       tabIndex={0}
       role="region"
-      aria-label="Đoạn code"
+      aria-label={label}
       className="overflow-x-auto rounded-lg bg-code-bg p-4 text-sm leading-relaxed text-code-text"
     >
       <code className="font-mono">

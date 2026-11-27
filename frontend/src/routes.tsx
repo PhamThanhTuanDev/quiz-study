@@ -3,15 +3,19 @@ import MainLayout from './layouts/MainLayout'
 import AttemptPage from './pages/AttemptPage'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
+import ReferencePage from './pages/ReferencePage'
 import RouteErrorPage from './pages/RouteErrorPage'
 import StudyPage from './pages/StudyPage'
 import SubjectPage from './pages/SubjectPage'
+import TheoryPage from './pages/TheoryPage'
 
 /** Các trang hiển thị bên trong layout chung. Thêm trang mới: thêm một mục vào đây. */
 export const pageRoutes: RouteObject[] = [
   { index: true, element: <HomePage /> },
   { path: 'subjects/:slug', element: <SubjectPage /> },
   { path: 'subjects/:slug/chapters/:chapterId/study', element: <StudyPage /> },
+  { path: 'subjects/:slug/chapters/:chapterId/theory', element: <TheoryPage /> },
+  { path: 'subjects/:slug/reference', element: <ReferencePage /> },
   { path: 'attempts/:attemptId', element: <AttemptPage /> },
   { path: '*', element: <NotFoundPage /> },
 ]

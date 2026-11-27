@@ -3,6 +3,12 @@ export type QuizMode = 'PRACTICE' | 'EXAM'
 
 export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'EXPIRED'
 
+/**
+ * Loại câu (D-059): một đáp án (radio), chọn nhiều đáp án (checkbox, phải chọn đủ và đúng hết mới tính đúng),
+ * gõ câu trả lời (ô nhập, ví dụ gõ lại lệnh Linux).
+ */
+export type QuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TEXT_INPUT'
+
 /** Một đề của môn (khớp QuizSummaryResponse ở backend). */
 export interface QuizSummary {
   id: number
@@ -42,7 +48,12 @@ export interface AnswerOption {
  */
 export interface AnswerFeedback {
   correct: boolean
+  /** Phương án đúng đầu tiên; null với câu gõ câu trả lời. */
   correctAnswerId: number | null
+  /** Mọi phương án đúng (câu chọn nhiều đáp án có thể nhiều hơn một); rỗng với câu gõ câu trả lời. */
+  correctAnswerIds: number[]
+  /** Các đáp án chấp nhận của câu gõ câu trả lời; rỗng với câu chọn phương án. */
+  acceptedAnswers: string[]
   explanation: string | null
 }
 
@@ -50,10 +61,20 @@ export interface AnswerFeedback {
 export interface AttemptQuestion {
   questionId: number
   order: number
+  /** Bài chứa câu: để ghi tiến độ theo bài và danh sách câu sai (D-060). */
+  chapterId: number
+  type: QuestionType
   content: string
   codeSnippet: string | null
+  /** Rỗng với câu gõ câu trả lời. */
   answers: AnswerOption[]
   selectedAnswerId: number | null
+  /** Câu chọn nhiều đáp án: các phương án đã chọn (tăng dần). */
+  selectedAnswerIds: number[] | null
+  /** Câu gõ câu trả lời: nội dung đã gõ (đã chuẩn hoá khoảng trắng). */
+  textAnswer: string | null
+  /** Gợi ý, chỉ có ở luyện tập. */
+  hint: string | null
   feedback: AnswerFeedback | null
   /** Câu soạn thêm, không có trong tài liệu nguồn (D-053): hiện nhãn "Câu tự soạn". */
   authored: boolean
@@ -77,6 +98,8 @@ export interface Attempt {
   quizId: number
   quizTitle: string
   mode: QuizMode
+  /** Lượt "Ôn lại câu đã làm sai" (D-060): "Làm lại" là ôn tiếp các câu còn sai, không phải làm lại một đề. */
+  review: boolean
   subjectSlug: string
   subjectName: string
   status: AttemptStatus
@@ -92,6 +115,11 @@ export interface Attempt {
 /** Kết quả lưu lựa chọn (khớp SaveAnswerResponse). */
 export interface SaveAnswerResult {
   questionId: number
-  selectedAnswerId: number
+  selectedAnswerId: number | null
+  selectedAnswerIds: number[] | null
+  textAnswer: string | null
   feedback: AnswerFeedback | null
 }
+
+/** Câu trả lời gửi lên, theo loại câu. */
+export type AnswerPayload = { answerId: number } | { answerIds: number[] } | { text: string }

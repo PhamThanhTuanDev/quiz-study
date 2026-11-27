@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../services/apiClient'
 import { getAttempt, saveAnswer, submitAttempt } from '../services/quizService'
+import { isAnswered, recordAttempt } from '../services/progressStore'
 import { rememberAttempt } from '../services/recentAttempts'
-import type { Attempt, AttemptQuestion } from '../types/quiz'
+import type { AnswerPayload, Attempt, AttemptQuestion } from '../types/quiz'
 import { toUserMessage } from './useAsync'
 
 export interface QuizAttemptControls {
@@ -11,10 +12,11 @@ export interface QuizAttemptControls {
   currentIndex: number
   goTo: (index: number) => void
   /**
-   * Chọn phương án. Thi thử: lưu ngay, đổi được tới khi nộp.
-   * Luyện tập: kiểm tra câu và nhận đúng/sai ngay; câu đã kiểm tra thì khoá (D-037).
+   * Trả lời một câu, theo loại câu: `{answerId}`, `{answerIds}` (chọn nhiều) hoặc `{text}` (gõ câu trả lời).
+   * Thi thử: lưu ngay, đổi được tới khi nộp. Luyện tập: kiểm tra câu và nhận đúng/sai ngay; câu đã kiểm tra thì
+   * khoá (D-037).
    */
-  choose: (questionId: number, answerId: number) => Promise<void>
+  answer: (questionId: number, payload: AnswerPayload) => Promise<void>
   /** Các câu luyện tập đang chờ server kiểm tra (có thể nhiều câu nếu người dùng chuyển câu khi đang chờ). */
   checkingQuestionIds: ReadonlySet<number>
   /** Nộp bài thi thử (cũng được gọi khi hết giờ). Gọi khi đang nộp thì bỏ qua. */
@@ -44,6 +46,8 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
     latest.current = attempt
     // Ghi vào "Lượt làm gần đây" (trình duyệt này) mỗi khi mở / trả lời / nộp, để danh sách luôn đúng trạng thái.
     rememberAttempt(attempt)
+    // Tiến độ theo bài và danh sách câu sai (D-060): ghi các câu đã có đáp án (luyện tập đã kiểm tra, thi đã nộp).
+    recordAttempt(attempt)
   }, [attempt])
 
   const { id: attemptId, mode } = attempt
@@ -82,14 +86,19 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
     })
   }, [])
 
-  const choose = useCallback(
-    async (questionId: number, answerId: number) => {
+  const answer = useCallback(
+    async (questionId: number, payload: AnswerPayload) => {
       setError(null)
       if (mode === 'PRACTICE') {
         setChecking(questionId, true)
         try {
-          const result = await saveAnswer(attemptId, questionId, answerId)
-          updateQuestion(questionId, { selectedAnswerId: result.selectedAnswerId, feedback: result.feedback })
+          const result = await saveAnswer(attemptId, questionId, payload)
+          updateQuestion(questionId, {
+            selectedAnswerId: result.selectedAnswerId,
+            selectedAnswerIds: result.selectedAnswerIds,
+            textAnswer: result.textAnswer,
+            feedback: result.feedback,
+          })
         } catch (saveError) {
           await failAndResync(saveError)
         } finally {
@@ -100,14 +109,18 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
 
       // Thi thử: hiện lựa chọn ngay, lưu phía sau. Lưu lỗi thì trả lại lựa chọn cũ rồi đọc lại từ server.
       const previous = latest.current.questions.find((question) => question.questionId === questionId)
-      updateQuestion(questionId, { selectedAnswerId: answerId })
-      const save = saveQueue.current.then(() => saveAnswer(attemptId, questionId, answerId))
+      updateQuestion(questionId, optimisticAnswer(payload))
+      const save = saveQueue.current.then(() => saveAnswer(attemptId, questionId, payload))
       // Hàng đợi chỉ dùng để giữ thứ tự; lỗi của từng lần lưu được xử lý ngay bên dưới.
       saveQueue.current = save.catch(() => undefined)
       try {
         await save
       } catch (saveError) {
-        updateQuestion(questionId, { selectedAnswerId: previous?.selectedAnswerId ?? null })
+        updateQuestion(questionId, {
+          selectedAnswerId: previous?.selectedAnswerId ?? null,
+          selectedAnswerIds: previous?.selectedAnswerIds ?? null,
+          textAnswer: previous?.textAnswer ?? null,
+        })
         await failAndResync(saveError)
       }
     },
@@ -135,7 +148,19 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
     [attempt.questions.length],
   )
 
-  return { attempt, currentIndex, goTo, choose, checkingQuestionIds, submit, submitting, error }
+  return { attempt, currentIndex, goTo, answer, checkingQuestionIds, submit, submitting, error }
+}
+
+/** Thi thử: câu trả lời hiện ngay trên màn hình trong lúc lưu (giống cách server sẽ lưu: rỗng là bỏ trống). */
+function optimisticAnswer(payload: AnswerPayload): Partial<AttemptQuestion> {
+  const blank = { selectedAnswerId: null, selectedAnswerIds: null, textAnswer: null }
+  if ('answerId' in payload) return { ...blank, selectedAnswerId: payload.answerId }
+  if ('answerIds' in payload) {
+    const ids = [...new Set(payload.answerIds)].sort((a, b) => a - b)
+    return { ...blank, selectedAnswerIds: ids.length > 0 ? ids : null }
+  }
+  const text = payload.text.trim().replace(/\s+/g, ' ')
+  return { ...blank, textAnswer: text === '' ? null : text }
 }
 
 /**
@@ -144,6 +169,6 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
  */
 function firstUnansweredIndex(attempt: Attempt): number {
   if (attempt.status !== 'IN_PROGRESS') return 0
-  const index = attempt.questions.findIndex((question) => question.selectedAnswerId === null)
+  const index = attempt.questions.findIndex((question) => !isAnswered(question))
   return index === -1 ? 0 : index
 }

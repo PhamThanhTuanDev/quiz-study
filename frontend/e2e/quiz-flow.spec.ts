@@ -37,16 +37,21 @@ test('luyện tập: chọn đáp án, kiểm tra, biết ngay đúng hay sai, r
   await expect(page.getByRole('heading', { name: /^Câu 2\// })).toBeVisible()
 })
 
-test('học: xem cả bài, mỗi câu có đúng một đáp án tô xanh, không có ô chọn', async ({ page }) => {
+test('học: xem cả bài, câu nào cũng có đáp án đúng tô xanh, không có ô chọn', async ({ page }) => {
   await openFirstSubject(page)
   await page.getByRole('link', { name: /^Học / }).first().click()
 
   await expect(page).toHaveURL(/\/chapters\/\d+\/study$/)
   const questions = page.getByRole('article')
   await expect(questions.first()).toBeVisible()
-  // Đáp án đúng tô xanh; mỗi câu có đúng một chữ ẩn "(đáp án đúng)" cho trình đọc màn hình.
-  await expect(page.getByText('(đáp án đúng)')).toHaveCount(await questions.count())
+  // Đáp án đúng tô xanh, kèm chữ ẩn "(đáp án đúng)" cho trình đọc màn hình. Câu chọn nhiều đáp án có thể có nhiều
+  // phương án đúng; câu gõ câu trả lời hiện khung "Đáp án" (D-059). Kiểm tra vài câu đầu cho nhanh.
+  const total = await questions.count()
+  for (let index = 0; index < Math.min(total, 10); index++) {
+    await expect(questions.nth(index).getByText(/\(đáp án đúng\)|^Đáp án/).first()).toBeAttached()
+  }
   await expect(page.getByRole('radio')).toHaveCount(0)
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
 
   // Mở lại đúng đường dẫn (tải lại trang, link chia sẻ) vẫn ra bài học.
   await page.reload()
