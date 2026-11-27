@@ -168,6 +168,7 @@ API dự kiến (chốt chi tiết ở từng phase):
 | GET | `/api/v1/subjects/{slug}/chapters/{chapterId}/study` | ✔ Chế độ học (D-044): mọi câu `PUBLISHED` của bài kèm đáp án đúng và giải thích. Bài không thuộc môn → 404 | sau 10 |
 | GET | `/api/v1/subjects/{slug}/chapters/{chapterId}/theory` | ✔ Lý thuyết của bài (D-059): danh sách khối nội dung. Bài chưa có lý thuyết → 404 | sau 10 |
 | GET | `/api/v1/subjects/{slug}/reference` | ✔ Bảng tra cứu của môn, gom theo nhóm (D-059) | sau 10 |
+| POST | `/api/v1/subjects/{slug}/daily-attempts` | ✔ Câu hỏi của ngày (D-061): body `{date: "YYYY-MM-DD"}`, tạo lượt luyện tập 1 câu chọn cố định theo môn + ngày | sau 10 |
 | POST | `/api/v1/subjects/{slug}/review-attempts` | ✔ Ôn lại câu làm sai (D-060): body `{questionIds}` (1–50), tạo lượt luyện tập gồm đúng các câu đó; không còn câu nào → 409 | sau 10 |
 | POST | `/api/v1/quizzes/{quizId}/attempts` | ✔ Bắt đầu lượt làm → 201 + `Location`; câu hỏi và phương án **không kèm đáp án đúng** | 5 |
 | GET | `/api/v1/attempts/{attemptId}` | ✔ Mở lại lượt làm (tải lại trang); thi thử quá hạn thì được chấm. Thi thử đã kết thúc: kèm đáp án đúng của mọi câu để xem lại (D-038) | 5–6 |

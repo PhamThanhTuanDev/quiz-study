@@ -2,7 +2,7 @@
 
 Nền tảng web học tập và luyện thi trắc nghiệm **nhiều môn**. Môn đang có: **An toàn thông tin** và **Nhập môn lập trình Python** (môn **Giáo dục quốc phòng và an ninh** đã ẩn, D-058). Môn mới được thêm dưới dạng dữ liệu, không cần sửa kiến trúc.
 
-> **Trạng thái:** đã dùng được để học: chọn môn → đọc lý thuyết từng bài → luyện tập (biết ngay đúng/sai, có gợi ý; câu một đáp án, chọn nhiều đáp án, gõ câu trả lời) hoặc thi thử có giờ, xem lại bài làm, ôn lại câu làm sai, tiến độ theo bài, bảng tra cứu và thẻ ghi nhớ (D-059, D-060), lượt làm gần đây. Dùng tốt trên điện thoại và cài được lên màn hình chính (PWA). Chưa có đăng nhập (Phase 7). Tiến độ: [docs/development-plan.md](docs/development-plan.md).
+> **Trạng thái:** đã dùng được để học: chọn môn → đọc lý thuyết từng bài → luyện tập (biết ngay đúng/sai, có gợi ý; câu một đáp án, chọn nhiều đáp án, gõ câu trả lời) hoặc thi thử có giờ, xem lại bài làm, ôn lại câu làm sai, tiến độ theo bài, bảng tra cứu và thẻ ghi nhớ (D-059, D-060), chuỗi ngày học, mục tiêu hôm nay, câu hỏi của ngày (D-061), lượt làm gần đây. Giao diện kiểu nền tảng học trực tuyến (D-062), lý thuyết có hình minh hoạ (D-063). Dùng tốt trên điện thoại và cài được lên màn hình chính (PWA). Chưa có đăng nhập (Phase 7). Tiến độ: [docs/development-plan.md](docs/development-plan.md).
 
 ## Công nghệ
 

@@ -425,7 +425,7 @@ Quy tắc khi import (kiểm tra **toàn bộ** file trước, có lỗi thì kh
 - D-059 (đều không bắt buộc):
   - `type` của câu: `SINGLE_CHOICE`, `MULTIPLE_CHOICE` (≥ 2 phương án, câu `PUBLISHED` ≥ 1 phương án đúng), `TEXT_INPUT` (`answers` là các cách viết được chấp nhận, ≥ 1 dòng, mọi dòng `"correct": true`, mỗi dòng ≤ 500 ký tự).
   - `hint` của câu (≤ 1000 ký tự).
-  - `theory` của bài: `[{ "type": "heading", "text": "…" }, { "type": "paragraph", "text": "… `lệnh` … **đậm** …" }, { "type": "list", "items": ["…"], "ordered": false }, { "type": "table", "headers": ["…"], "rows": [["…"]] }, { "type": "code", "code": "…", "caption": "…", "language": "python" }, { "type": "note", "tone": "info|tip|warning", "title": "…", "text": "…" }]`. Bảng: mọi dòng đủ số cột.
+  - `theory` của bài (thêm hình minh hoạ D-063: `flow` với `steps`, `layers` với `items` / `top` / `bottom`, `tiles` với `items`; mỗi ô `{ "label" | "title", "note" | "text", "tone", "icon" }`, cả hình có `caption`): `[{ "type": "heading", "text": "…" }, { "type": "paragraph", "text": "… `lệnh` … **đậm** …" }, { "type": "list", "items": ["…"], "ordered": false }, { "type": "table", "headers": ["…"], "rows": [["…"]] }, { "type": "code", "code": "…", "caption": "…", "language": "python" }, { "type": "note", "tone": "info|tip|warning", "title": "…", "text": "…" }]`. Bảng: mọi dòng đủ số cột.
   - `reference` ở gốc file: `[{ "title": "Nhóm", "entries": [{ "term": "nmap -sV", "description": "…", "example": "…" }] }]`; mục không trùng trong một nhóm.
 - `source.file` và `source.label` bắt buộc và không trùng trong một môn: đây là khoá để import lại khớp câu cũ với câu mới.
 - Slug đã có trong database: dừng, trừ khi chạy với `--replace` để **cập nhật** môn đó (Phase 5, an toàn với bài làm đã có):
