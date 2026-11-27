@@ -6,7 +6,7 @@
 // File zip KHÔNG chứa api/config.php (mật khẩu database): lần đầu tạo trên hosting từ api/config.example.php;
 // những lần cập nhật sau giải nén đè lên vẫn giữ nguyên config.php đã có.
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -38,9 +38,24 @@ if (existsSync(join(outDir, 'api', 'config.php'))) throw new Error('Gói không 
 console.log('3/3 Nén zip…')
 rmSync(zipFile, { force: true })
 const entries = readdirSync(outDir) // gồm cả .htaccess
+if (!isWindows) {
+  // zip trên Linux/macOS ghi quyền của file vào gói, và cPanel giải nén giữ nguyên quyền đó. File chỉ chủ đọc được
+  // (600/700) thì LiteSpeed/Apache không đọc được .htaccess và file tĩnh: API 404, ảnh 403. Đặt chuẩn hosting.
+  normalizeModes(outDir)
+}
 if (isWindows) {
   run('tar.exe', ['-a', '-c', '-f', zipFile, ...entries], outDir)
 } else {
   run('zip', ['-r', '-q', zipFile, ...entries], outDir)
 }
 console.log(`Xong: ${zipFile}`)
+
+/** Thư mục 755, file 644 (quyền chuẩn trên hosting cPanel). */
+function normalizeModes(dir) {
+  chmodSync(dir, 0o755)
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name)
+    if (statSync(path).isDirectory()) normalizeModes(path)
+    else chmodSync(path, 0o644)
+  }
+}
