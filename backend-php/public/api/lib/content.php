@@ -43,8 +43,64 @@ function get_subject(string $slug): array
         'code' => $subject['code'],
         'description' => $subject['description'],
         'questionCount' => array_sum(array_column($chapters, 'questionCount')),
+        // Số mục của bảng tra cứu (D-059); 0 thì giao diện không hiện nút "Tra cứu".
+        'referenceCount' => (int) db_one('SELECT COUNT(*) AS total FROM reference_entries WHERE subject_id = ?', [$subject['id']])['total'],
         'chapters' => $chapters,
     ];
+}
+
+/**
+ * GET /subjects/{slug}/chapters/{chapterId}/theory (D-059): lý thuyết của một bài, dạng danh sách khối nội dung
+ * (đề mục, đoạn văn, danh sách, bảng, code, ghi chú). Bài chưa có lý thuyết: 404.
+ */
+function get_chapter_theory(string $slug, int $chapterId): array
+{
+    $subject = find_published_subject($slug);
+    $chapter = db_one(
+        'SELECT c.id, c.code, c.title, c.theory,
+                (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = ?) AS question_count
+           FROM chapters c WHERE c.id = ? AND c.subject_id = ?',
+        [USABLE_STATUS, $chapterId, $subject['id']],
+    );
+    if ($chapter === null) {
+        throw HttpError::notFound('Không tìm thấy bài học này.');
+    }
+    if ($chapter['theory'] === null) {
+        throw HttpError::notFound('Bài này chưa có phần lý thuyết.');
+    }
+    return [
+        'subjectSlug' => $subject['slug'],
+        'subjectName' => $subject['name'],
+        'chapterId' => (int) $chapter['id'],
+        'chapterCode' => $chapter['code'],
+        'chapterTitle' => $chapter['title'],
+        'questionCount' => (int) $chapter['question_count'],
+        // Cột JSON: MariaDB trả về dạng chuỗi. Nội dung đã được kiểm tra khi import (validate_theory).
+        'blocks' => json_decode($chapter['theory'], true, 512, JSON_THROW_ON_ERROR),
+    ];
+}
+
+/**
+ * GET /subjects/{slug}/reference (D-059): bảng tra cứu của môn (ví dụ lệnh Kali/Linux), gom theo nhóm,
+ * giữ thứ tự trong file import. Môn chưa có bảng tra cứu: danh sách nhóm rỗng.
+ */
+function get_reference(string $slug): array
+{
+    $subject = find_published_subject($slug);
+    $rows = db_all(
+        'SELECT group_title, term, description, example FROM reference_entries WHERE subject_id = ? ORDER BY display_order',
+        [$subject['id']],
+    );
+    $groups = [];
+    foreach ($rows as $row) {
+        $last = array_key_last($groups);
+        if ($last === null || $groups[$last]['title'] !== $row['group_title']) {
+            $groups[] = ['title' => $row['group_title'], 'entries' => []];
+            $last = array_key_last($groups);
+        }
+        $groups[$last]['entries'][] = ['term' => $row['term'], 'description' => $row['description'], 'example' => $row['example']];
+    }
+    return ['subjectSlug' => $subject['slug'], 'subjectName' => $subject['name'], 'groups' => $groups];
 }
 
 /**
@@ -114,7 +170,7 @@ function get_study_chapter(string $slug, int $chapterId): array
         throw HttpError::notFound('Không tìm thấy bài học này.');
     }
     $questions = db_all(
-        'SELECT id, content, code_snippet, explanation, is_authored FROM questions
+        'SELECT id, question_type, content, code_snippet, explanation, hint, is_authored FROM questions
           WHERE chapter_id = ? AND status = ? ORDER BY id',
         [$chapterId, USABLE_STATUS],
     );
@@ -124,7 +180,10 @@ function get_study_chapter(string $slug, int $chapterId): array
         $items[] = [
             'questionId' => (int) $question['id'],
             'order' => $index + 1,
+            // Câu gõ câu trả lời (TEXT_INPUT): các "phương án" là đáp án chấp nhận, đều đúng (D-059).
+            'type' => $question['question_type'],
             'content' => $question['content'],
+            'hint' => $question['hint'],
             'codeSnippet' => $question['code_snippet'],
             'answers' => array_map(static fn (array $answer): array => [
                 'id' => $answer['id'],
@@ -161,15 +220,14 @@ function find_published_subject(string $slug): array
     return $subject;
 }
 
-/** @return list<array{id: int, code: ?string, title: string, displayOrder: int, questionCount: int}> */
+/** @return list<array{id: int, code: ?string, title: string, displayOrder: int, questionCount: int, hasTheory: bool}> */
 function chapter_summaries(int $subjectId): array
 {
     $rows = db_all(
-        'SELECT c.id, c.code, c.title, c.display_order, COUNT(q.id) AS question_count
+        'SELECT c.id, c.code, c.title, c.display_order, (c.theory IS NOT NULL) AS has_theory,
+                (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = ?) AS question_count
            FROM chapters c
-           LEFT JOIN questions q ON q.chapter_id = c.id AND q.status = ?
           WHERE c.subject_id = ?
-          GROUP BY c.id, c.code, c.title, c.display_order
           ORDER BY c.display_order',
         [USABLE_STATUS, $subjectId],
     );
@@ -179,6 +237,7 @@ function chapter_summaries(int $subjectId): array
         'title' => $row['title'],
         'displayOrder' => (int) $row['display_order'],
         'questionCount' => (int) $row['question_count'],
+        'hasTheory' => (bool) $row['has_theory'],
     ], $rows);
 }
 

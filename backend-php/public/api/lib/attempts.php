@@ -9,12 +9,23 @@ declare(strict_types=1);
  * Thi thử quá hạn được chấm "lười": yêu cầu đầu tiên tới sau hạn (mở lại, lưu, nộp) sẽ chấm với các câu đã lưu
  * và chuyển sang EXPIRED. Mọi thao tác ghi khoá dòng của lượt làm (SELECT … FOR UPDATE), nên hai yêu cầu cùng lúc
  * không chen nhau. Đáp án đúng chỉ được gửi ra khi được phép (D-037, D-038).
+ * Ba loại câu (D-059): một đáp án (SINGLE_CHOICE), chọn nhiều đáp án (MULTIPLE_CHOICE, đúng khi chọn đủ và chỉ
+ * các phương án đúng), gõ câu trả lời (TEXT_INPUT, đúng khi khớp một đáp án chấp nhận sau khi chuẩn hoá khoảng trắng).
  */
 
 /** Cho phép trễ một chút sau hạn nộp (độ trễ mạng khi bấm lưu/nộp đúng lúc đồng hồ về 0). */
 const DEADLINE_GRACE_MICROS = 10 * MICROS_PER_SECOND;
 
 const STATUS_IN_PROGRESS = 'IN_PROGRESS';
+
+const TYPE_MULTIPLE_CHOICE = 'MULTIPLE_CHOICE';
+const TYPE_TEXT_INPUT = 'TEXT_INPUT';
+/** Độ dài tối đa của câu trả lời gõ vào (cột user_answers.text_answer). */
+const TEXT_ANSWER_MAX_LENGTH = 500;
+
+/** Ôn câu làm sai (D-059): tối đa số câu mỗi lượt, và tên đề ẩn của mỗi môn chứa các lượt ôn. */
+const REVIEW_MAX_QUESTIONS = 50;
+const REVIEW_QUIZ_TITLE = 'Ôn lại câu đã làm sai';
 
 /** POST /quizzes/{quizId}/attempts: rút câu và tạo lượt làm mới. Thời gian làm bài chỉ áp dụng cho thi thử. */
 function start_attempt(int $quizId): array
@@ -50,25 +61,87 @@ function start_attempt(int $quizId): array
     $expiresAt = $quiz['mode'] === 'EXAM' && $quiz['time_limit_minutes'] !== null
         ? $now + (int) $quiz['time_limit_minutes'] * 60 * MICROS_PER_SECOND
         : null;
-    $publicId = uuid_v4();
-    in_transaction(static function () use ($quizId, $publicId, $drawn, $now, $expiresAt): void {
-        db_execute(
-            'INSERT INTO quiz_results (public_id, quiz_id, status, total_questions, started_at, expires_at)
-             VALUES (?, ?, ?, ?, ?, ?)',
-            [$publicId, $quizId, STATUS_IN_PROGRESS, count($drawn), micros_to_db($now), micros_to_db($expiresAt)],
-        );
-        $attemptId = (int) db()->lastInsertId();
-        $values = [];
-        foreach ($drawn as $index => $questionId) {
-            array_push($values, $attemptId, $questionId, $index + 1);
-        }
-        db_execute(
-            'INSERT INTO user_answers (quiz_result_id, question_id, question_order) VALUES '
-                . implode(', ', array_fill(0, count($drawn), '(?, ?, ?)')),
-            $values,
-        );
+    $publicId = in_transaction(static fn (): string => create_attempt($quizId, $drawn, $now, $expiresAt));
+    return attempt_response(load_attempt($publicId), $now);
+}
+
+/**
+ * POST /subjects/{slug}/review-attempts (D-059): lượt luyện tập gồm đúng các câu người học đã làm sai (danh sách
+ * lưu trên trình duyệt, vì chưa có đăng nhập). Câu không còn dùng được (đã lưu trữ, khác môn) thì bỏ qua.
+ *
+ * @param list<int> $questionIds
+ */
+function start_review_attempt(string $slug, array $questionIds): array
+{
+    $subject = find_published_subject($slug);
+    $questionIds = array_values(array_unique($questionIds));
+    if ($questionIds === [] || count($questionIds) > REVIEW_MAX_QUESTIONS) {
+        throw HttpError::badRequest('Dữ liệu gửi lên không hợp lệ.', [
+            'errors' => [['field' => 'questionIds', 'message' => 'Cần từ 1 đến ' . REVIEW_MAX_QUESTIONS . ' câu']],
+        ]);
+    }
+    $usable = array_map('intval', array_column(db_all(
+        'SELECT q.id FROM questions q JOIN chapters c ON c.id = q.chapter_id
+          WHERE c.subject_id = ? AND q.status = ? AND q.id IN (' . placeholders(count($questionIds)) . ')',
+        [$subject['id'], USABLE_STATUS, ...$questionIds],
+    ), 'id'));
+    if ($usable === []) {
+        throw HttpError::conflict('Các câu này không còn trong môn học, không ôn lại được.');
+    }
+    $now = now_micros();
+    $publicId = in_transaction(static function () use ($subject, $usable, $now): string {
+        return create_attempt(review_quiz_id((int) $subject['id']), draw_questions($usable, count($usable), true), $now, null);
     });
     return attempt_response(load_attempt($publicId), $now);
+}
+
+/**
+ * Đề ẩn chứa các lượt ôn câu sai của một môn: chế độ luyện tập, không thuộc bài nào, không publish nên không hiện
+ * trong danh sách đề và không bắt đầu được bằng POST /quizzes/{id}/attempts. Chưa có thì tạo.
+ */
+function review_quiz_id(int $subjectId): int
+{
+    $quiz = db_one(
+        "SELECT id FROM quizzes WHERE subject_id = ? AND mode = 'PRACTICE' AND chapter_id IS NULL AND is_published = FALSE
+          ORDER BY id LIMIT 1",
+        [$subjectId],
+    );
+    if ($quiz !== null) {
+        return (int) $quiz['id'];
+    }
+    db_execute(
+        "INSERT INTO quizzes (subject_id, chapter_id, title, mode, question_count, time_limit_minutes, shuffle_questions, is_published)
+         VALUES (?, NULL, ?, 'PRACTICE', ?, NULL, TRUE, FALSE)",
+        [$subjectId, REVIEW_QUIZ_TITLE, REVIEW_MAX_QUESTIONS],
+    );
+    return (int) db()->lastInsertId();
+}
+
+/**
+ * Ghi lượt làm mới với các câu đã rút (gọi trong transaction).
+ *
+ * @param list<int> $drawn id câu theo thứ tự trong lượt làm
+ * @return string mã lượt làm (UUID)
+ */
+function create_attempt(int $quizId, array $drawn, int $now, ?int $expiresAt): string
+{
+    $publicId = uuid_v4();
+    db_execute(
+        'INSERT INTO quiz_results (public_id, quiz_id, status, total_questions, started_at, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?)',
+        [$publicId, $quizId, STATUS_IN_PROGRESS, count($drawn), micros_to_db($now), micros_to_db($expiresAt)],
+    );
+    $attemptId = (int) db()->lastInsertId();
+    $values = [];
+    foreach ($drawn as $index => $questionId) {
+        array_push($values, $attemptId, $questionId, $index + 1);
+    }
+    db_execute(
+        'INSERT INTO user_answers (quiz_result_id, question_id, question_order) VALUES '
+            . implode(', ', array_fill(0, count($drawn), '(?, ?, ?)')),
+        $values,
+    );
+    return $publicId;
 }
 
 /**
@@ -105,10 +178,12 @@ function get_attempt(string $publicId): array
 }
 
 /**
- * PUT /attempts/{attemptId}/answers/{questionId}: lưu lựa chọn cho một câu.
+ * PUT /attempts/{attemptId}/answers/{questionId}: lưu câu trả lời cho một câu.
  * Luyện tập: chấm ngay và trả phản hồi; thi thử: chỉ lưu.
+ *
+ * @param array{answerId: ?int, answerIds: ?list<int>, text: ?string} $payload body đã đọc (read_answer_payload)
  */
-function save_answer(string $publicId, int $questionId, int $answerId): array
+function save_answer(string $publicId, int $questionId, array $payload): array
 {
     $pdo = db();
     $pdo->beginTransaction();
@@ -134,35 +209,35 @@ function save_answer(string $publicId, int $questionId, int $answerId): array
             throw HttpError::notFound('Câu hỏi này không có trong lượt làm.');
         }
         $question = $attempt['questions'][$questionId];
-        $chosen = null;
-        foreach ($question['answers'] as $option) {
-            if ($option['id'] === $answerId) {
-                $chosen = $option;
-                break;
-            }
-        }
-        if ($chosen === null) {
-            throw HttpError::badRequest('Phương án đã chọn không thuộc câu hỏi này.');
-        }
+        // Thi thử: bỏ chọn hết / xoá chữ đã gõ là xoá câu trả lời (câu thành bỏ trống). Luyện tập phải có câu trả lời.
+        $stored = answer_to_store($question, $payload, $attempt['mode'] === 'EXAM');
 
         $feedback = null;
+        $columns = 'selected_answer_id = ?, selected_answer_ids = ?, text_answer = ?, answered_at = ?';
+        $values = [
+            $stored['selected_answer_id'],
+            $stored['selected_answer_ids'] === null ? null : json_encode($stored['selected_answer_ids'], JSON_THROW_ON_ERROR),
+            $stored['text_answer'],
+            micros_to_db($now),
+        ];
         if ($attempt['mode'] === 'PRACTICE') {
-            if ($userAnswer['selected_answer_id'] !== null) {
+            if (is_answered($userAnswer)) {
                 throw HttpError::conflict('Câu này đã trả lời. Ở chế độ luyện tập không đổi được đáp án.');
             }
-            db_execute(
-                'UPDATE user_answers SET selected_answer_id = ?, answered_at = ?, is_correct = ? WHERE id = ?',
-                [$answerId, micros_to_db($now), $chosen['correct'] ? 1 : 0, $userAnswer['id']],
-            );
-            $feedback = feedback(['selected_answer_id' => $answerId], $question);
+            db_execute("UPDATE user_answers SET $columns, is_correct = ? WHERE id = ?",
+                [...$values, is_answer_correct($stored, $question) ? 1 : 0, $userAnswer['id']]);
+            $feedback = feedback($stored, $question);
         } else {
-            db_execute(
-                'UPDATE user_answers SET selected_answer_id = ?, answered_at = ? WHERE id = ?',
-                [$answerId, micros_to_db($now), $userAnswer['id']],
-            );
+            db_execute("UPDATE user_answers SET $columns WHERE id = ?", [...$values, $userAnswer['id']]);
         }
         $pdo->commit();
-        return ['questionId' => $questionId, 'selectedAnswerId' => $answerId, 'feedback' => $feedback];
+        return [
+            'questionId' => $questionId,
+            'selectedAnswerId' => $stored['selected_answer_id'],
+            'selectedAnswerIds' => $stored['selected_answer_ids'],
+            'textAnswer' => $stored['text_answer'],
+            'feedback' => $feedback,
+        ];
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -207,11 +282,11 @@ function load_attempt(string $publicId, bool $forUpdate = false): array
         throw HttpError::notFound('Không tìm thấy lượt làm bài này.');
     }
     $quiz = db_one(
-        'SELECT z.title, z.mode, s.slug, s.name FROM quizzes z JOIN subjects s ON s.id = z.subject_id WHERE z.id = ?',
+        'SELECT z.title, z.mode, z.is_published, s.slug, s.name FROM quizzes z JOIN subjects s ON s.id = z.subject_id WHERE z.id = ?',
         [$attempt['quiz_id']],
     );
     $answers = db_all(
-        'SELECT id, question_id, selected_answer_id, question_order FROM user_answers
+        'SELECT id, question_id, selected_answer_id, selected_answer_ids, text_answer, question_order FROM user_answers
           WHERE quiz_result_id = ? ORDER BY question_order',
         [$attempt['id']],
     );
@@ -220,8 +295,8 @@ function load_attempt(string $publicId, bool $forUpdate = false): array
     if ($questionIds !== []) {
         $options = answers_of($questionIds);
         $rows = db_all(
-            'SELECT id, category, content, code_snippet, explanation, shuffle_answers, is_authored FROM questions
-              WHERE id IN (' . placeholders(count($questionIds)) . ')',
+            'SELECT id, chapter_id, question_type, category, content, code_snippet, explanation, hint, shuffle_answers, is_authored
+               FROM questions WHERE id IN (' . placeholders(count($questionIds)) . ')',
             $questionIds,
         );
         foreach ($rows as $row) {
@@ -235,6 +310,8 @@ function load_attempt(string $publicId, bool $forUpdate = false): array
         'quiz_id' => (int) $attempt['quiz_id'],
         'quiz_title' => $quiz['title'],
         'mode' => $quiz['mode'],
+        // Đề ẩn duy nhất là đề "Ôn lại câu đã làm sai" (review_quiz_id): "Làm lại" của nó là ôn lại các câu còn sai.
+        'is_review' => !(bool) $quiz['is_published'],
         'subject_slug' => $quiz['slug'],
         'subject_name' => $quiz['name'],
         'status' => $attempt['status'],
@@ -248,6 +325,11 @@ function load_attempt(string $publicId, bool $forUpdate = false): array
             'id' => (int) $row['id'],
             'question_id' => (int) $row['question_id'],
             'selected_answer_id' => $row['selected_answer_id'] === null ? null : (int) $row['selected_answer_id'],
+            // Cột JSON: MariaDB trả về dạng chuỗi.
+            'selected_answer_ids' => $row['selected_answer_ids'] === null
+                ? null
+                : array_map('intval', json_decode($row['selected_answer_ids'], true, 512, JSON_THROW_ON_ERROR)),
+            'text_answer' => $row['text_answer'],
             'question_order' => (int) $row['question_order'],
         ], $answers),
         'questions' => $questions,
@@ -282,15 +364,7 @@ function grade(array $attempt, string $status, int $finishedAt): void
 {
     $correct = 0;
     foreach ($attempt['answers'] as $userAnswer) {
-        $isCorrect = false;
-        if ($userAnswer['selected_answer_id'] !== null) {
-            foreach ($attempt['questions'][$userAnswer['question_id']]['answers'] as $option) {
-                if ($option['id'] === $userAnswer['selected_answer_id']) {
-                    $isCorrect = $option['correct'];
-                    break;
-                }
-            }
-        }
+        $isCorrect = is_answer_correct($userAnswer, $attempt['questions'][$userAnswer['question_id']]);
         $correct += $isCorrect ? 1 : 0;
         db_execute('UPDATE user_answers SET is_correct = ? WHERE id = ?', [$isCorrect ? 1 : 0, $userAnswer['id']]);
     }
@@ -318,21 +392,29 @@ function attempt_response(array $attempt, int $now): array
     $questions = [];
     foreach ($attempt['answers'] as $userAnswer) {
         $question = $attempt['questions'][$userAnswer['question_id']];
-        $answered = $userAnswer['selected_answer_id'] !== null;
         // Luyện tập: câu đã trả lời (đã khoá). Thi thử: bài đã nộp hoặc hết giờ (xem lại mọi câu).
-        $mayReveal = $isPractice ? $answered : !$inProgress;
+        $mayReveal = $isPractice ? is_answered($userAnswer) : !$inProgress;
+        $isText = $question['question_type'] === TYPE_TEXT_INPUT;
         $questions[] = [
             'questionId' => (int) $question['id'],
             'order' => $userAnswer['question_order'],
+            // Bài chứa câu: giao diện ghi tiến độ theo bài và danh sách câu sai (localStorage, D-060).
+            'chapterId' => (int) $question['chapter_id'],
+            'type' => $question['question_type'],
             'content' => $question['content'],
             'codeSnippet' => $question['code_snippet'],
-            'answers' => array_map(static fn (array $option): array => [
+            // Câu gõ câu trả lời: "phương án" là các đáp án chấp nhận, không bao giờ gửi ra khi đang làm.
+            'answers' => $isText ? [] : array_map(static fn (array $option): array => [
                 'id' => $option['id'],
                 'content' => $option['content'],
                 'blanks' => $option['blanks'],
                 'imageUrl' => $option['imageUrl'],
             ], shuffled_options($attempt['public_id'], $question)),
             'selectedAnswerId' => $userAnswer['selected_answer_id'],
+            'selectedAnswerIds' => $userAnswer['selected_answer_ids'],
+            'textAnswer' => $userAnswer['text_answer'],
+            // Gợi ý chỉ có ở luyện tập (như "See hint" của Hyperskill); thi thử không gợi ý.
+            'hint' => $isPractice ? $question['hint'] : null,
             'feedback' => $mayReveal ? feedback($userAnswer, $question) : null,
             'authored' => (bool) $question['is_authored'],
             'sectionTitle' => $attempt['section_titles'][$question['category'] ?? ''] ?? null,
@@ -340,7 +422,7 @@ function attempt_response(array $attempt, int $now): array
     }
     $result = null;
     if ($attempt['score'] !== null) {
-        $unanswered = count(array_filter($attempt['answers'], static fn (array $a): bool => $a['selected_answer_id'] === null));
+        $unanswered = count(array_filter($attempt['answers'], static fn (array $a): bool => !is_answered($a)));
         $result = [
             'correctCount' => $attempt['correct_count'],
             'unansweredCount' => $unanswered,
@@ -358,6 +440,7 @@ function attempt_response(array $attempt, int $now): array
         'quizId' => $attempt['quiz_id'],
         'quizTitle' => $attempt['quiz_title'],
         'mode' => $attempt['mode'],
+        'review' => $attempt['is_review'],
         'subjectSlug' => $attempt['subject_slug'],
         'subjectName' => $attempt['subject_name'],
         'status' => $attempt['status'],
@@ -370,23 +453,150 @@ function attempt_response(array $attempt, int $now): array
 }
 
 /**
- * Đúng/sai và id phương án đúng của một câu (bỏ trống là sai). Tính theo đáp án hiện tại trong database,
+ * Đúng/sai và đáp án đúng của một câu (bỏ trống là sai). Tính theo đáp án hiện tại trong database,
  * để luôn khớp nhau kể cả khi đáp án được sửa qua import sau đó.
+ * correctAnswerId: phương án đúng đầu tiên (giữ cho câu một đáp án); correctAnswerIds: mọi phương án đúng;
+ * acceptedAnswers: các đáp án chấp nhận của câu gõ câu trả lời.
  */
 function feedback(array $userAnswer, array $question): array
 {
-    $correctAnswerId = null;
-    foreach ($question['answers'] as $option) {
-        if ($option['correct']) {
-            $correctAnswerId = $option['id'];
-            break;
-        }
-    }
+    $isText = $question['question_type'] === TYPE_TEXT_INPUT;
+    $correctIds = correct_answer_ids($question);
     return [
-        'correct' => $userAnswer['selected_answer_id'] !== null && $userAnswer['selected_answer_id'] === $correctAnswerId,
-        'correctAnswerId' => $correctAnswerId,
+        'correct' => is_answer_correct($userAnswer, $question),
+        'correctAnswerId' => $isText ? null : ($correctIds[0] ?? null),
+        'correctAnswerIds' => $isText ? [] : $correctIds,
+        'acceptedAnswers' => $isText ? accepted_answers($question) : [],
         'explanation' => $question['explanation'],
     ];
+}
+
+/** Câu đã có câu trả lời (chọn một, chọn nhiều hoặc gõ vào). */
+function is_answered(array $userAnswer): bool
+{
+    return $userAnswer['selected_answer_id'] !== null
+        || $userAnswer['selected_answer_ids'] !== null
+        || $userAnswer['text_answer'] !== null;
+}
+
+/**
+ * Chấm một câu theo loại: một đáp án – chọn đúng phương án đúng; chọn nhiều – tập đã chọn bằng đúng tập phương án
+ * đúng (thiếu hay thừa đều sai, như đề trắc nghiệm nhiều đáp án); gõ câu trả lời – khớp một đáp án chấp nhận.
+ *
+ * @param array{selected_answer_id: ?int, selected_answer_ids: ?list<int>, text_answer: ?string} $answer
+ */
+function is_answer_correct(array $answer, array $question): bool
+{
+    return match ($question['question_type']) {
+        TYPE_MULTIPLE_CHOICE => $answer['selected_answer_ids'] !== null
+            && sorted_ids($answer['selected_answer_ids']) === correct_answer_ids($question),
+        TYPE_TEXT_INPUT => $answer['text_answer'] !== null
+            && in_array(normalize_text_answer($answer['text_answer']), array_map('normalize_text_answer', accepted_answers($question)), true),
+        default => $answer['selected_answer_id'] !== null && in_array($answer['selected_answer_id'], correct_answer_ids($question), true),
+    };
+}
+
+/** @return list<int> id các phương án đúng, tăng dần */
+function correct_answer_ids(array $question): array
+{
+    $ids = [];
+    foreach ($question['answers'] as $option) {
+        if ($option['correct']) {
+            $ids[] = $option['id'];
+        }
+    }
+    return sorted_ids($ids);
+}
+
+/** @return list<string> các đáp án chấp nhận của câu gõ câu trả lời, theo thứ tự trong file import */
+function accepted_answers(array $question): array
+{
+    return array_values(array_map(
+        static fn (array $option): string => $option['content'],
+        array_filter($question['answers'], static fn (array $option): bool => $option['correct']),
+    ));
+}
+
+/**
+ * @param list<int> $ids
+ * @return list<int>
+ */
+function sorted_ids(array $ids): array
+{
+    $ids = array_values(array_unique($ids));
+    sort($ids);
+    return $ids;
+}
+
+/**
+ * So khớp câu trả lời gõ vào: bỏ khoảng trắng đầu/cuối, gộp khoảng trắng liền nhau, đổi nháy cong / gạch dài
+ * (bàn phím điện thoại hay tự đổi) thành ký tự thường. Giữ phân biệt hoa/thường vì lệnh Linux phân biệt.
+ */
+function normalize_text_answer(string $text): string
+{
+    $text = str_replace(['‘', '’', '“', '”', '–', '—'], ["'", "'", '"', '"', '-', '-'], $text);
+    return trim((string) preg_replace('/\s+/u', ' ', $text));
+}
+
+/**
+ * Câu trả lời trong body → giá trị lưu vào user_answers, kiểm tra theo loại câu.
+ *
+ * @param array{answerId: ?int, answerIds: ?list<int>, text: ?string} $payload
+ * @param bool $allowClear true (thi thử): answerIds rỗng / text rỗng nghĩa là xoá câu trả lời của câu chọn nhiều /
+ *        câu gõ; false (luyện tập): phải có câu trả lời để chấm
+ * @return array{selected_answer_id: ?int, selected_answer_ids: ?list<int>, text_answer: ?string}
+ */
+function answer_to_store(array $question, array $payload, bool $allowClear = false): array
+{
+    $optionIds = array_column($question['answers'], 'id');
+    $cleared = ['selected_answer_id' => null, 'selected_answer_ids' => null, 'text_answer' => null];
+    if ($question['question_type'] === TYPE_MULTIPLE_CHOICE) {
+        $ids = $payload['answerIds'];
+        if ($ids === null) {
+            throw invalid_answer('answerIds', 'Câu này chọn nhiều đáp án: gửi answerIds');
+        }
+        if ($ids === []) {
+            if ($allowClear) {
+                return $cleared;
+            }
+            throw invalid_answer('answerIds', 'Chưa chọn phương án nào');
+        }
+        foreach ($ids as $id) {
+            if (!in_array($id, $optionIds, true)) {
+                throw HttpError::badRequest('Phương án đã chọn không thuộc câu hỏi này.');
+            }
+        }
+        return ['selected_answer_ids' => sorted_ids($ids)] + $cleared;
+    }
+    if ($question['question_type'] === TYPE_TEXT_INPUT) {
+        if ($payload['text'] === null) {
+            throw invalid_answer('text', 'Câu này cần gõ câu trả lời: gửi text');
+        }
+        $text = normalize_text_answer($payload['text']);
+        if ($text === '') {
+            if ($allowClear) {
+                return $cleared;
+            }
+            throw invalid_answer('text', 'Chưa nhập câu trả lời');
+        }
+        if (mb_strlen($text) > TEXT_ANSWER_MAX_LENGTH) {
+            throw invalid_answer('text', 'Câu trả lời dài quá ' . TEXT_ANSWER_MAX_LENGTH . ' ký tự');
+        }
+        return ['text_answer' => $text] + $cleared;
+    }
+    $answerId = $payload['answerId'];
+    if ($answerId === null) {
+        throw invalid_answer('answerId', 'Chưa chọn phương án');
+    }
+    if (!in_array($answerId, $optionIds, true)) {
+        throw HttpError::badRequest('Phương án đã chọn không thuộc câu hỏi này.');
+    }
+    return ['selected_answer_id' => $answerId] + $cleared;
+}
+
+function invalid_answer(string $field, string $message): HttpError
+{
+    return HttpError::badRequest('Dữ liệu gửi lên không hợp lệ.', ['errors' => [['field' => $field, 'message' => $message]]]);
 }
 
 /**

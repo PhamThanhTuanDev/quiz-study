@@ -15,13 +15,20 @@ function routes(): array
         ['GET', 'subjects/{slug}/quizzes', static fn (array $p): array => list_quizzes($p['slug'])],
         ['GET', 'subjects/{slug}/chapters/{chapterId:long}/study',
             static fn (array $p): array => get_study_chapter($p['slug'], $p['chapterId'])],
+        ['GET', 'subjects/{slug}/chapters/{chapterId:long}/theory',
+            static fn (array $p): array => get_chapter_theory($p['slug'], $p['chapterId'])],
+        ['GET', 'subjects/{slug}/reference', static fn (array $p): array => get_reference($p['slug'])],
+        ['POST', 'subjects/{slug}/review-attempts', static function (array $p): JsonResponse {
+            $attempt = start_review_attempt($p['slug'], read_question_ids());
+            return new JsonResponse(201, $attempt, ['Location' => '/api/v1/attempts/' . $attempt['id']]);
+        }],
         ['POST', 'quizzes/{quizId:long}/attempts', static function (array $p): JsonResponse {
             $attempt = start_attempt($p['quizId']);
             return new JsonResponse(201, $attempt, ['Location' => '/api/v1/attempts/' . $attempt['id']]);
         }],
         ['GET', 'attempts/{attemptId}', static fn (array $p): array => get_attempt($p['attemptId'])],
         ['PUT', 'attempts/{attemptId}/answers/{questionId:long}',
-            static fn (array $p): array => save_answer($p['attemptId'], $p['questionId'], read_answer_id())],
+            static fn (array $p): array => save_answer($p['attemptId'], $p['questionId'], read_answer_payload())],
         ['POST', 'attempts/{attemptId}/submit', static fn (array $p): array => submit_attempt($p['attemptId'])],
         ['GET', 'media/{sha256}', static fn (array $p): RawResponse => new RawResponse(static fn () => send_media($p['sha256']))],
         ['POST', 'admin/migrate', static fn (): array => admin_migrate()],
@@ -127,42 +134,89 @@ function parse_long(string $text): ?int
     return $value === false ? null : $value;
 }
 
+const BODY_NOT_READABLE = 'Không đọc được dữ liệu gửi lên. Hãy kiểm tra định dạng JSON.';
+
 /**
- * Body của PUT …/answers/{questionId}: {"answerId": <số>}. Thiếu hoặc null → 400 kèm danh sách trường lỗi;
- * không phải JSON hợp lệ → 400 (giống Bean Validation và Jackson ở bản Java).
+ * Body của PUT …/answers/{questionId}, theo loại câu (D-059): {"answerId": <số>} (một đáp án),
+ * {"answerIds": [<số>…]} (chọn nhiều đáp án) hoặc {"text": "<chuỗi>"} (gõ câu trả lời). Không có trường nào → 400
+ * kèm danh sách trường lỗi (như trước, khi chỉ có answerId); sai kiểu / không phải JSON hợp lệ → 400.
+ * Trường nào cần cho câu nào do save_answer kiểm tra theo loại câu.
+ *
+ * @return array{answerId: ?int, answerIds: ?list<int>, text: ?string}
  */
-function read_answer_id(): int
+function read_answer_payload(): array
+{
+    $body = read_json_object();
+    $answerId = $body->answerId ?? null;
+    $answerIds = $body->answerIds ?? null;
+    $text = $body->text ?? null;
+    if ($answerId === null && $answerIds === null && $text === null) {
+        throw HttpError::badRequest('Dữ liệu gửi lên không hợp lệ.', [
+            'errors' => [['field' => 'answerId', 'message' => 'Chưa chọn phương án']],
+        ]);
+    }
+    if ($text !== null && !is_string($text)) {
+        throw HttpError::badRequest(BODY_NOT_READABLE);
+    }
+    return [
+        'answerId' => $answerId === null ? null : json_long($answerId),
+        'answerIds' => $answerIds === null ? null : json_long_list($answerIds),
+        'text' => $text,
+    ];
+}
+
+/** Body của POST /subjects/{slug}/review-attempts: {"questionIds": [<số>…]}. */
+function read_question_ids(): array
+{
+    $ids = read_json_object()->questionIds ?? null;
+    if ($ids === null) {
+        throw HttpError::badRequest('Dữ liệu gửi lên không hợp lệ.', [
+            'errors' => [['field' => 'questionIds', 'message' => 'Chưa có câu nào để ôn']],
+        ]);
+    }
+    return json_long_list($ids);
+}
+
+/** Đọc body JSON dạng đối tượng. Không phải JSON → 415; JSON lỗi hoặc không phải đối tượng → 400. */
+function read_json_object(): stdClass
 {
     $contentType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
     if ($contentType !== 'application/json' && !str_ends_with($contentType, '+json')) {
         throw new HttpError(415, 'Không hỗ trợ kiểu dữ liệu ' . ($contentType === '' ? 'application/octet-stream' : $contentType) . '.');
     }
-    $notReadable = 'Không đọc được dữ liệu gửi lên. Hãy kiểm tra định dạng JSON.';
     try {
         $body = json_decode((string) file_get_contents('php://input'), false, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
     } catch (JsonException) {
-        throw HttpError::badRequest($notReadable);
+        throw HttpError::badRequest(BODY_NOT_READABLE);
     }
     if (!$body instanceof stdClass) {
-        throw HttpError::badRequest($notReadable);
+        throw HttpError::badRequest(BODY_NOT_READABLE);
     }
-    $answerId = $body->answerId ?? null;
-    if ($answerId === null) {
-        throw HttpError::badRequest('Dữ liệu gửi lên không hợp lệ.', [
-            'errors' => [['field' => 'answerId', 'message' => 'Chưa chọn phương án']],
-        ]);
+    return $body;
+}
+
+/** Số nguyên trong JSON. Như Jackson ở bản Java: nhận cả số dạng chuỗi ("5") và số thực không có phần lẻ (5.0). */
+function json_long(mixed $value): int
+{
+    if (is_int($value)) {
+        return $value;
     }
-    if (is_int($answerId)) {
-        return $answerId;
-    }
-    // Jackson cũng nhận số dạng chuỗi ("5") và số thực không có phần lẻ (5.0).
-    if (is_string($answerId) && ($parsed = parse_long($answerId)) !== null) {
+    if (is_string($value) && ($parsed = parse_long($value)) !== null) {
         return $parsed;
     }
-    if (is_float($answerId) && floor($answerId) === $answerId && abs($answerId) < 2 ** 53) {
-        return (int) $answerId;
+    if (is_float($value) && floor($value) === $value && abs($value) < 2 ** 53) {
+        return (int) $value;
     }
-    throw HttpError::badRequest($notReadable);
+    throw HttpError::badRequest(BODY_NOT_READABLE);
+}
+
+/** @return list<int> */
+function json_long_list(mixed $value): array
+{
+    if (!is_array($value) || !array_is_list($value)) {
+        throw HttpError::badRequest(BODY_NOT_READABLE);
+    }
+    return array_map('json_long', $value);
 }
 
 /** GET /health: trạng thái backend và kết nối database. Database lỗi thì báo DOWN (vẫn 200). */

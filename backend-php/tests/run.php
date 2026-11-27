@@ -72,7 +72,9 @@ check(count(draw_questions([3, 1, 2], 40, true)) === 3, 'phạm vi ít câu hơn
 $migrationsDir = __DIR__ . '/../public/api/migrations';
 check(flyway_checksum((string) file_get_contents("$migrationsDir/V3__add_answer_blanks.sql")) === 1026628499, 'checksum V3 bằng checksum Flyway đã ghi');
 check(flyway_checksum("\xEF\xBB\xBFSELECT 1;\r\nSELECT 2;\r\n") === flyway_checksum("SELECT 1;\nSELECT 2;"), 'checksum bỏ qua BOM và kiểu xuống dòng');
-check(array_keys(pending_files()) === [1, 2, 3, 4, 5], 'đủ migration V1–V5, theo thứ tự');
+check(array_keys(pending_files()) === [1, 2, 3, 4, 5, 6], 'đủ migration V1–V6, theo thứ tự');
+$v6 = split_statements((string) file_get_contents("$migrationsDir/V6__learning_features.sql"));
+check(count($v6) === 5, 'V6 có 5 câu lệnh, đang tách được ' . count($v6));
 check(migration_description('V5__exam_sections_and_media.sql') === 'exam sections and media', 'mô tả migration như Flyway');
 $v5 = split_statements((string) file_get_contents("$migrationsDir/V5__exam_sections_and_media.sql"));
 check(count($v5) === 7, 'V5 có 7 câu lệnh, đang tách được ' . count($v5));
@@ -133,6 +135,82 @@ check(str_contains($problems(static function (array &$f): void {
     $f['subject']['slug'] = 'Mon Thu';
 }), 'subject.slug'), 'slug sai dạng');
 check(validate_import('không phải đối tượng') === ['File phải là một đối tượng JSON'], 'file không phải đối tượng');
+
+// D-059: câu chọn nhiều đáp án, câu gõ câu trả lời, gợi ý, lý thuyết, bảng tra cứu.
+check(validate_import(import_file(static function (array &$f): void {
+    $q = &$f['chapters'][0]['questions'][0];
+    $q['type'] = 'MULTIPLE_CHOICE';
+    $q['hint'] = 'Nhớ lại tam giác CIA';
+    $q['answers'] = [['content' => 'A', 'correct' => true], ['content' => 'B', 'correct' => true], ['content' => 'C', 'correct' => false]];
+    $t = &$f['chapters'][0]['questions'][1];
+    $t['type'] = 'TEXT_INPUT';
+    $t['answers'] = [['content' => 'nmap -sV 10.0.0.5', 'correct' => true], ['content' => 'nmap 10.0.0.5 -sV', 'correct' => true]];
+    $f['chapters'][0]['theory'] = [
+        ['type' => 'heading', 'text' => 'Mục tiêu'],
+        ['type' => 'paragraph', 'text' => 'Dùng `nmap` để **quét** cổng.'],
+        ['type' => 'list', 'items' => ['a', 'b'], 'ordered' => true],
+        ['type' => 'table', 'headers' => ['Lệnh', 'Ý nghĩa'], 'rows' => [['ls', 'liệt kê'], ['pwd', '']]],
+        ['type' => 'code', 'code' => 'nmap -sS 10.0.0.0/24'],
+        ['type' => 'note', 'tone' => 'warning', 'text' => 'Chỉ quét máy được phép.'],
+    ];
+    $f['reference'] = [['title' => 'Quét mạng', 'entries' => [['term' => 'nmap -sV', 'description' => 'dò phiên bản dịch vụ', 'example' => 'nmap -sV 10.0.0.5']]]];
+})) === [], 'file có MULTIPLE_CHOICE, TEXT_INPUT, hint, theory, reference: ' . $problems(static function (array &$f): void {}));
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['questions'][0]['type'] = 'MULTIPLE_CHOICE';
+    $f['chapters'][0]['questions'][0]['answers'][0]['correct'] = false;
+}), 'cần ít nhất 1 phương án đúng'), 'câu chọn nhiều đáp án không có phương án đúng');
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['questions'][0]['type'] = 'TEXT_INPUT';
+}), 'mọi đáp án chấp nhận phải có correct = true'), 'câu gõ câu trả lời có đáp án sai');
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['theory'] = [['type' => 'video', 'text' => 'x']];
+}), 'theory[0].type'), 'khối lý thuyết không hỗ trợ');
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['theory'] = [['type' => 'table', 'headers' => ['a', 'b'], 'rows' => [['1']]]];
+}), 'có 1 ô nhưng bảng có 2 cột'), 'bảng lệch số cột');
+check(str_contains($problems(static function (array &$f): void {
+    $f['reference'] = [['title' => 'Nhóm', 'entries' => [['term' => 'ls', 'description' => 'a'], ['term' => 'ls', 'description' => 'b']]]];
+}), "trùng mục 'ls'"), 'bảng tra cứu trùng mục');
+check(str_contains($problems(static function (array &$f): void {
+    $f['chapters'][0]['questions'][0]['hint'] = str_repeat('x', 1001);
+}), 'hint: tối đa 1000'), 'gợi ý quá dài');
+
+// Chấm theo loại câu (D-059).
+$option = static fn (int $id, bool $correct, string $content = ''): array => ['id' => $id, 'correct' => $correct, 'content' => $content];
+$single = ['question_type' => 'SINGLE_CHOICE', 'explanation' => null, 'answers' => [$option(1, false), $option(2, true), $option(3, false)]];
+$multi = ['question_type' => 'MULTIPLE_CHOICE', 'explanation' => null, 'answers' => [$option(4, true), $option(5, false), $option(6, true)]];
+$text = ['question_type' => 'TEXT_INPUT', 'explanation' => null, 'answers' => [$option(7, true, 'nmap -sV 10.0.0.5'), $option(8, true, "grep 'Failed' auth.log")]];
+$given = static fn (?int $id = null, ?array $ids = null, ?string $text = null): array
+    => ['selected_answer_id' => $id, 'selected_answer_ids' => $ids, 'text_answer' => $text];
+check(is_answer_correct($given(2), $single) && !is_answer_correct($given(1), $single) && !is_answer_correct($given(), $single), 'chấm câu một đáp án');
+check(is_answer_correct($given(ids: [6, 4]), $multi), 'chọn nhiều: đủ phương án đúng, thứ tự bất kỳ');
+check(!is_answer_correct($given(ids: [4]), $multi) && !is_answer_correct($given(ids: [4, 5, 6]), $multi), 'chọn nhiều: thiếu hoặc thừa đều sai');
+check(is_answer_correct($given(text: '  nmap   -sV 10.0.0.5 '), $text), 'gõ câu trả lời: bỏ khoảng trắng thừa');
+check(is_answer_correct($given(text: 'grep ‘Failed’ auth.log'), $text), 'gõ câu trả lời: nháy cong như nháy thẳng');
+check(!is_answer_correct($given(text: 'NMAP -sV 10.0.0.5'), $text), 'gõ câu trả lời: phân biệt hoa thường');
+check(correct_answer_ids($multi) === [4, 6] && accepted_answers($text) === ['nmap -sV 10.0.0.5', "grep 'Failed' auth.log"], 'đáp án đúng theo loại');
+$fb = feedback($given(text: 'nmap'), $text);
+check($fb['correct'] === false && $fb['correctAnswerId'] === null && $fb['correctAnswerIds'] === [] && count($fb['acceptedAnswers']) === 2, 'phản hồi câu gõ: kèm đáp án chấp nhận');
+$fb = feedback($given(ids: [4, 6]), $multi);
+check($fb['correct'] && $fb['correctAnswerId'] === 4 && $fb['correctAnswerIds'] === [4, 6] && $fb['acceptedAnswers'] === [], 'phản hồi câu chọn nhiều');
+check(!is_answered($given()) && is_answered($given(ids: [4])) && is_answered($given(text: 'x')), 'câu đã trả lời theo loại');
+check(answer_to_store($multi, ['answerId' => null, 'answerIds' => [6, 4, 6], 'text' => null])['selected_answer_ids'] === [4, 6], 'lưu chọn nhiều: bỏ trùng, sắp xếp');
+check(answer_to_store($text, ['answerId' => null, 'answerIds' => null, 'text' => " ls  -la "])['text_answer'] === 'ls -la', 'lưu câu gõ đã chuẩn hoá');
+$rejects = static function (array $question, array $payload): bool {
+    try {
+        answer_to_store($question, $payload + ['answerId' => null, 'answerIds' => null, 'text' => null]);
+        return false;
+    } catch (HttpError) {
+        return true;
+    }
+};
+check($rejects($multi, ['answerIds' => [4, 99]]) && $rejects($multi, ['answerIds' => []]) && $rejects($multi, ['answerId' => 4]), 'chọn nhiều: id lạ, rỗng hoặc gửi sai trường');
+check($rejects($text, ['text' => '   ']) && $rejects($text, ['text' => str_repeat('a', 501)]) && $rejects($single, ['answerId' => 99]), 'gõ rỗng / quá dài, id không thuộc câu');
+check(!$rejects($single, ['answerId' => 2]), 'câu một đáp án nhận answerId như cũ');
+$blank = ['selected_answer_id' => null, 'selected_answer_ids' => null, 'text_answer' => null];
+check(answer_to_store($multi, ['answerId' => null, 'answerIds' => [], 'text' => null], true) === $blank
+    && answer_to_store($text, ['answerId' => null, 'answerIds' => null, 'text' => '  '], true) === $blank, 'thi thử: bỏ chọn hết / xoá chữ là bỏ trống');
+check($rejects($text, ['answerId' => 7]), 'câu gõ mà gửi answerId');
 
 // So nội dung phương án khi import lại: bỏ qua khác biệt ký tự in ấn (D-043).
 check(ignoring_typography("  “a”  –\n ‘b’ ") === '"a" - \'b\'', 'ignoring_typography');

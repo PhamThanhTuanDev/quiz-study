@@ -12,6 +12,8 @@ declare(strict_types=1);
  *   đã có người làm thì chuyển ARCHIVED.
  * - Đề mặc định: mỗi bài một đề luyện tập, cả môn một đề thi thử (chia phần nếu file khai báo subject.exam).
  * Thêm so với bản Java: loại câu (category), ảnh của phương án (answers[].image), cấu trúc đề thi thử (subject.exam).
+ * D-059: câu chọn nhiều đáp án (MULTIPLE_CHOICE), câu gõ câu trả lời (TEXT_INPUT), gợi ý (hint), lý thuyết của bài
+ * (chapters[].theory) và bảng tra cứu của môn (reference).
  */
 
 /** File import có lỗi: chứa mọi lỗi tìm được, để sửa một lần thay vì từng lỗi một. */
@@ -24,7 +26,11 @@ final class ImportError extends RuntimeException
     }
 }
 
-const QUESTION_TYPES = ['SINGLE_CHOICE'];
+const QUESTION_TYPES = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TEXT_INPUT'];
+/** Khối nội dung của phần lý thuyết (D-059); giao diện hiển thị theo đúng thứ tự trong file. */
+const THEORY_BLOCK_TYPES = ['heading', 'paragraph', 'list', 'table', 'code', 'note'];
+const NOTE_TONES = ['info', 'tip', 'warning'];
+const TEXT_ANSWER_MAX = 500;
 const QUESTION_STATUSES = ['DRAFT', 'NEEDS_REVIEW', 'PUBLISHED', 'ARCHIVED'];
 const MEDIA_TYPES = ['image/png', 'image/svg+xml', 'image/webp', 'image/jpeg'];
 const MAX_MEDIA_BYTES = 1_000_000;
@@ -66,6 +72,7 @@ function import_subject(array $file, bool $replace): array
         }
         $content = update_content($subjectId, $file['chapters']);
         sync_default_quizzes($subjectId, $data['name'], $content['chapterIds'], $data['exam'] ?? null);
+        $referenceCount = save_reference($subjectId, $file['reference'] ?? []);
         $removedMedia = remove_unused_media();
 
         $questions = array_merge(...array_map(static fn (array $c): array => $c['questions'], $file['chapters']));
@@ -78,6 +85,7 @@ function import_subject(array $file, bool $replace): array
             'archivedCount' => $content['archived'],
             'removedCount' => $content['removed'],
             'removedMediaCount' => $removedMedia,
+            'referenceCount' => $referenceCount,
         ];
     });
 }
@@ -115,6 +123,9 @@ function validate_import(mixed $file): array
             validate_exam($p, $subject['exam']);
         }
     }
+    if (array_key_exists('reference', $file) && $file['reference'] !== null) {
+        validate_reference($p, $file['reference']);
+    }
     $chapters = $file['chapters'] ?? null;
     if (!is_array($chapters) || $chapters === [] || !array_is_list($chapters)) {
         $p[] = 'chapters: cần ít nhất một bài';
@@ -139,14 +150,37 @@ function validate_import(mixed $file): array
         foreach ($chapter['questions'] as $q => $question) {
             $where = "chapters[$c].questions[$q] ({$question['source']['label']})";
             $correct = count(array_filter($question['answers'], static fn (array $a): bool => $a['correct'] === true));
-            if (count($question['answers']) < 2) {
-                $p[] = "$where: cần ít nhất 2 phương án";
-            }
-            if ($question['type'] === 'SINGLE_CHOICE' && $correct > 1) {
-                $p[] = "$where: câu một đáp án nhưng có $correct phương án đúng";
-            }
-            if ($question['status'] === 'PUBLISHED' && $correct !== 1) {
-                $p[] = "$where: câu PUBLISHED phải có đúng 1 phương án đúng (đang có $correct)";
+            $count = count($question['answers']);
+            $published = $question['status'] === 'PUBLISHED';
+            if ($question['type'] === 'TEXT_INPUT') {
+                // "Phương án" của câu gõ câu trả lời là các cách viết được chấp nhận: đều đúng, chỉ là chữ.
+                if ($count < 1) {
+                    $p[] = "$where: câu gõ câu trả lời cần ít nhất 1 đáp án chấp nhận";
+                }
+                if ($correct !== $count) {
+                    $p[] = "$where: câu gõ câu trả lời: mọi đáp án chấp nhận phải có correct = true";
+                }
+                foreach ($question['answers'] as $a => $answer) {
+                    if (isset($answer['blanks']) || isset($answer['image'])) {
+                        $p[] = "$where.answers[$a]: câu gõ câu trả lời không dùng blanks / image";
+                    }
+                    if (mb_strlen($answer['content']) > TEXT_ANSWER_MAX) {
+                        $p[] = "$where.answers[$a]: đáp án chấp nhận tối đa " . TEXT_ANSWER_MAX . ' ký tự';
+                    }
+                }
+            } else {
+                if ($count < 2) {
+                    $p[] = "$where: cần ít nhất 2 phương án";
+                }
+                if ($question['type'] === 'SINGLE_CHOICE' && $correct > 1) {
+                    $p[] = "$where: câu một đáp án nhưng có $correct phương án đúng";
+                }
+                if ($question['type'] === 'SINGLE_CHOICE' && $published && $correct !== 1) {
+                    $p[] = "$where: câu PUBLISHED phải có đúng 1 phương án đúng (đang có $correct)";
+                }
+                if ($question['type'] === 'MULTIPLE_CHOICE' && $published && $correct < 1) {
+                    $p[] = "$where: câu chọn nhiều đáp án PUBLISHED cần ít nhất 1 phương án đúng";
+                }
             }
             // Nguồn là khoá để import lại khớp câu cũ với câu mới, nên không được trùng.
             $key = $question['source']['file'] . "\0" . $question['source']['label'];
@@ -207,6 +241,9 @@ function validate_chapter(array &$p, string $path, mixed $chapter): void
     check_string($p, "$path.code", $chapter['code'] ?? null, 50, false);
     check_string($p, "$path.title", $chapter['title'] ?? null, 255, true);
     check_int($p, "$path.displayOrder", $chapter['displayOrder'] ?? null);
+    if (array_key_exists('theory', $chapter) && $chapter['theory'] !== null) {
+        validate_theory($p, "$path.theory", $chapter['theory']);
+    }
     $questions = $chapter['questions'] ?? null;
     if (!is_array($questions) || !array_is_list($questions)) {
         $p[] = "$path.questions: không được để trống";
@@ -229,6 +266,7 @@ function validate_question(array &$p, string $path, mixed $question): void
     check_string($p, "$path.content", $question['content'] ?? null, null, true);
     check_string($p, "$path.codeSnippet", $question['codeSnippet'] ?? null, null, false);
     check_string($p, "$path.explanation", $question['explanation'] ?? null, null, false);
+    check_string($p, "$path.hint", $question['hint'] ?? null, 1000, false);
     // Bắt buộc ghi rõ: nếu thiếu mà mặc định false thì câu bình thường sẽ không được xáo trộn.
     check_bool($p, "$path.shuffleAnswers", $question['shuffleAnswers'] ?? null);
     if (!in_array($question['status'] ?? null, QUESTION_STATUSES, true)) {
@@ -290,6 +328,114 @@ function validate_answer(array &$p, string $path, mixed $answer): void
             $p[] = "$path.image.data: phải là dữ liệu base64 của ảnh";
         } elseif (strlen($bytes) > MAX_MEDIA_BYTES) {
             $p[] = "$path.image.data: ảnh quá lớn (tối đa " . intdiv(MAX_MEDIA_BYTES, 1000) . ' KB)';
+        }
+    }
+}
+
+/**
+ * Lý thuyết của bài: danh sách khối nội dung (D-059). Văn bản trong khối dùng `code` và **đậm** (giao diện tự định dạng),
+ * không nhận HTML.
+ */
+function validate_theory(array &$p, string $path, mixed $theory): void
+{
+    if (!is_array($theory) || $theory === [] || !array_is_list($theory)) {
+        $p[] = "$path: nếu có thì cần ít nhất một khối nội dung";
+        return;
+    }
+    foreach ($theory as $b => $block) {
+        $where = "{$path}[$b]";
+        if (!is_array($block) || !in_array($block['type'] ?? null, THEORY_BLOCK_TYPES, true)) {
+            $p[] = "$where.type: chỉ nhận " . implode(', ', THEORY_BLOCK_TYPES);
+            continue;
+        }
+        match ($block['type']) {
+            'heading', 'paragraph' => check_string($p, "$where.text", $block['text'] ?? null, null, true),
+            'note' => (static function () use (&$p, $where, $block): void {
+                check_string($p, "$where.text", $block['text'] ?? null, null, true);
+                if (isset($block['tone']) && !in_array($block['tone'], NOTE_TONES, true)) {
+                    $p[] = "$where.tone: chỉ nhận " . implode(', ', NOTE_TONES);
+                }
+                check_string($p, "$where.title", $block['title'] ?? null, 200, false);
+            })(),
+            'code' => (static function () use (&$p, $where, $block): void {
+                check_string($p, "$where.code", $block['code'] ?? null, null, true);
+                check_string($p, "$where.caption", $block['caption'] ?? null, 200, false);
+                // Ngôn ngữ để tô màu cú pháp (hiện chỉ có "python"); không ghi: hiện chữ thường (lệnh shell, cấu hình…).
+                check_string($p, "$where.language", $block['language'] ?? null, 20, false);
+            })(),
+            'list' => (static function () use (&$p, $where, $block): void {
+                check_string_list($p, "$where.items", $block['items'] ?? null);
+                if (isset($block['ordered']) && !is_bool($block['ordered'])) {
+                    $p[] = "$where.ordered: phải là true hoặc false";
+                }
+            })(),
+            'table' => (static function () use (&$p, $where, $block): void {
+                check_string_list($p, "$where.headers", $block['headers'] ?? null);
+                $rows = $block['rows'] ?? null;
+                if (!is_array($rows) || $rows === [] || !array_is_list($rows)) {
+                    $p[] = "$where.rows: cần ít nhất một dòng";
+                    return;
+                }
+                $width = is_array($block['headers'] ?? null) ? count($block['headers']) : null;
+                foreach ($rows as $r => $row) {
+                    check_string_list($p, "$where.rows[$r]", $row, allowEmpty: true);
+                    if (is_array($row) && $width !== null && count($row) !== $width) {
+                        $p[] = "$where.rows[$r]: có " . count($row) . " ô nhưng bảng có $width cột";
+                    }
+                }
+            })(),
+        };
+    }
+}
+
+/** Bảng tra cứu của môn: [{title, entries: [{term, description, example?}]}] (D-059). */
+function validate_reference(array &$p, mixed $reference): void
+{
+    if (!is_array($reference) || !array_is_list($reference)) {
+        $p[] = 'reference: phải là danh sách nhóm';
+        return;
+    }
+    $terms = [];
+    foreach ($reference as $g => $group) {
+        $where = "reference[$g]";
+        if (!is_array($group)) {
+            $p[] = "$where: phải là đối tượng";
+            continue;
+        }
+        check_string($p, "$where.title", $group['title'] ?? null, 255, true);
+        $entries = $group['entries'] ?? null;
+        if (!is_array($entries) || $entries === [] || !array_is_list($entries)) {
+            $p[] = "$where.entries: cần ít nhất một mục";
+            continue;
+        }
+        foreach ($entries as $e => $entry) {
+            if (!is_array($entry)) {
+                $p[] = "$where.entries[$e]: phải là đối tượng";
+                continue;
+            }
+            check_string($p, "$where.entries[$e].term", $entry['term'] ?? null, 255, true);
+            check_string($p, "$where.entries[$e].description", $entry['description'] ?? null, null, true);
+            check_string($p, "$where.entries[$e].example", $entry['example'] ?? null, null, false);
+            if (is_string($entry['term'] ?? null)) {
+                $key = ($group['title'] ?? '') . "\0" . $entry['term'];
+                if (isset($terms[$key])) {
+                    $p[] = "$where.entries[$e].term: trùng mục '{$entry['term']}' trong cùng nhóm";
+                }
+                $terms[$key] = true;
+            }
+        }
+    }
+}
+
+function check_string_list(array &$p, string $path, mixed $value, bool $allowEmpty = false): void
+{
+    if (!is_array($value) || $value === [] || !array_is_list($value)) {
+        $p[] = "$path: cần ít nhất một mục";
+        return;
+    }
+    foreach ($value as $i => $item) {
+        if (!is_string($item) || (!$allowEmpty && trim($item) === '')) {
+            $p[] = "{$path}[$i]: " . (is_string($item) ? 'không được để trống' : 'phải là chuỗi');
         }
     }
 }
@@ -356,7 +502,7 @@ function update_content(int $subjectId, array $chapterData): array
     }
     $oldQuestions = [];
     $rows = db_all(
-        'SELECT q.id, q.chapter_id, q.source_file, q.source_label FROM questions q JOIN chapters c ON c.id = q.chapter_id
+        'SELECT q.id, q.chapter_id, q.question_type, q.source_file, q.source_label FROM questions q JOIN chapters c ON c.id = q.chapter_id
           WHERE c.subject_id = ? ORDER BY q.id',
         [$subjectId],
     );
@@ -419,14 +565,34 @@ function update_content(int $subjectId, array $chapterData): array
 
 function save_chapter(int $subjectId, array $data, ?array $existing): int
 {
+    $theory = isset($data['theory'])
+        ? json_encode($data['theory'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+        : null;
     if ($existing === null) {
-        db_execute('INSERT INTO chapters (subject_id, code, title, display_order) VALUES (?, ?, ?, ?)',
-            [$subjectId, $data['code'] ?? null, $data['title'], $data['displayOrder']]);
+        db_execute('INSERT INTO chapters (subject_id, code, title, theory, display_order) VALUES (?, ?, ?, ?, ?)',
+            [$subjectId, $data['code'] ?? null, $data['title'], $theory, $data['displayOrder']]);
         return (int) db()->lastInsertId();
     }
     // Thứ tự giữ nguyên vì là khoá để khớp.
-    db_execute('UPDATE chapters SET code = ?, title = ? WHERE id = ?', [$data['code'] ?? null, $data['title'], $existing['id']]);
+    db_execute('UPDATE chapters SET code = ?, title = ?, theory = ? WHERE id = ?',
+        [$data['code'] ?? null, $data['title'], $theory, $existing['id']]);
     return (int) $existing['id'];
+}
+
+/** Bảng tra cứu là nội dung tham khảo (không ai "làm" nên không có gì cần giữ): thay toàn bộ theo file. */
+function save_reference(int $subjectId, array $groups): int
+{
+    db_execute('DELETE FROM reference_entries WHERE subject_id = ?', [$subjectId]);
+    $order = 0;
+    foreach ($groups as $group) {
+        foreach ($group['entries'] as $entry) {
+            db_execute(
+                'INSERT INTO reference_entries (subject_id, group_title, term, description, example, display_order) VALUES (?, ?, ?, ?, ?, ?)',
+                [$subjectId, $group['title'], $entry['term'], $entry['description'], $entry['example'] ?? null, ++$order],
+            );
+        }
+    }
+    return $order;
 }
 
 /** Giá trị các cột của câu hỏi lấy từ file (dùng chung cho thêm mới và cập nhật). */
@@ -437,6 +603,7 @@ function question_values(array $data): array
         'content' => $data['content'],
         'code_snippet' => $data['codeSnippet'] ?? null,
         'explanation' => $data['explanation'] ?? null,
+        'hint' => $data['hint'] ?? null,
         'shuffle_answers' => $data['shuffleAnswers'] ? 1 : 0,
         'status' => $data['status'],
         'review_note' => $data['reviewNote'] ?? null,
@@ -462,7 +629,12 @@ function insert_question(int $chapterId, array $data, array &$mediaIds): void
  */
 function update_question(array $question, int $chapterId, array $data, bool $used, array &$problems, array &$mediaIds): void
 {
-    $values = ['chapter_id' => $chapterId] + question_values($data);
+    // Câu trả lời đã lưu gắn với loại câu (một id / nhiều id / chữ), nên câu đã có người làm không được đổi loại.
+    if ($used && $question['question_type'] !== $data['type']) {
+        $problems[] = $data['source']['label'] . ": đổi loại câu từ {$question['question_type']} thành {$data['type']} nhưng câu đã có người làm";
+        return;
+    }
+    $values = ['chapter_id' => $chapterId, 'question_type' => $data['type']] + question_values($data);
     db_execute('UPDATE questions SET ' . implode(', ', array_map(static fn (string $c): string => "$c = ?", array_keys($values))) . ' WHERE id = ?',
         [...array_values($values), $question['id']]);
     $answers = db_all('SELECT id, content FROM answers WHERE question_id = ? ORDER BY display_order', [$question['id']]);
