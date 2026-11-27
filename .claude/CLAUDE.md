@@ -60,6 +60,7 @@ Có hiệu lực từ Phase 1; cập nhật khi thay đổi.
 - Database (D-056): `node scripts/admin.mjs migrate` · `node scripts/admin.mjs import <slug> [--replace]`. Mặc định gửi tới server trên máy; hosting: đặt `QUIZ_ADMIN_URL` và `QUIZ_ADMIN_TOKEN` (xem `.env.example`). Tạo database và user `quiz_app` trên máy: `scripts/setup-database.ps1` (chủ dự án chạy, vì cần mật khẩu root).
 - Script trích xuất (`scripts/`, Python trong `scripts\.venv`): `scripts\.venv\Scripts\python scripts\extract_gdqp.py`. Script tự kiểm tra (số câu, đáp án, ghép lại phải bằng đúng toàn văn PDF) và dừng nếu sai. Chi tiết: `scripts/README.md`.
 - Dữ liệu môn Python (khi sửa `database/seed/python/` hoặc script `*_python_*`): `scripts\.venv\Scripts\python scripts\build_python_import.py` rồi `scripts\.venv\Scripts\python scripts\verify_python_answers.py` (đặt `$env:PYTHONIOENCODING='utf-8'` trước). Chi tiết: `scripts/README.md`.
+- Môn gồm toàn câu tự soạn (D-057, ví dụ `attt`; khi sửa `database/seed/<slug>/authored/` hoặc `subject.json`): `scripts\.venv\Scripts\python scripts\build_authored_import.py <slug>` rồi `node scripts/admin.mjs import <slug> --replace`. Script tự kiểm tra và dừng nếu dữ liệu sai.
 - Chỉ sửa tài liệu thì không cần build, nhưng kiểm tra link/đường dẫn trong tài liệu.
 
 ## Skill và agent (ECC, chi tiết: `docs/skills.md`)

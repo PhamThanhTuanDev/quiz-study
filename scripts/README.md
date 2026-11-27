@@ -13,6 +13,7 @@ Chạy mọi lệnh bên dưới từ thư mục gốc project, trong PowerShell
 | `extract_python_pages.py` | Xuất text đã đánh số dòng + ảnh của mọi trang trắc nghiệm môn Python → `database/seed/python/generated/pages/` (để lập bản đồ vị trí) |
 | `build_python_import.py` | Dựng câu hỏi môn Python từ bản đồ vị trí `database/seed/python/questions/bai-NN.json` → `generated/import.json` + `review.md` |
 | `verify_python_answers.py` | Kiểm chứng đáp án môn Python bằng cách **chạy thật** code (D-020, D-026) |
+| `build_authored_import.py` | Dựng `generated/import.json` + `review.md` cho môn gồm toàn câu tự soạn (`database/seed/<slug>/authored/*.json`), dùng chung cho mọi môn (D-057) |
 | `chart_render.py` | Vẽ code Matplotlib thành ảnh PNG (chế độ Agg, 80 dpi, PNG giống hệt nhau giữa các lần chạy) cho câu "kết quả biểu đồ" (D-055) |
 | `admin.mjs` | Gửi lệnh tới API quản trị của backend PHP (D-056): `migrate` (chạy migration database), `import <slug> [--replace]` (nạp `database/seed/<slug>/generated/import.json`). Server trên máy hoặc hosting, xem bên dưới |
 | `build-hosting.mjs` | Build frontend và gói cùng `backend-php/public` thành `build/quiz-study-hosting.zip` để tải lên hosting (D-054) |
@@ -122,5 +123,16 @@ Câu Claude soạn từ tài liệu không phải slide PDF (ví dụ file tóm 
   `code: null` là hình của chính code trong đề (đáp án); 3 hình sai, mỗi hình đổi một chi tiết. Script vẽ từng hình bằng
   `chart_render.py` và nhúng PNG vào `import.json` (`image`); `alt` là chữ của phương án, dùng cho trình đọc màn hình.
   Kiểm chứng `chart` (tự sinh) vẽ lại, so điểm ảnh: chỉ phương án đáp án ra hình giống code của đề.
+
+## Môn gồm toàn câu tự soạn (D-057)
+
+Môn không trích xuất từ PDF (ví dụ `attt`): câu viết đủ trong `database/seed/<slug>/authored/*.json`; tên môn, tên bài, loại câu (`category`) của từng bài và đề thi thử nằm trong `subject.json`.
+
+```powershell
+scripts\.venv\Scripts\python scripts\build_authored_import.py attt   # → generated/import.json + review.md
+node scripts\admin.mjs import attt                                  # môn đã có thì thêm --replace
+```
+
+Script chỉ dùng thư viện chuẩn của Python, dừng và liệt kê mọi lỗi nếu: trùng `ref`, hai phương án giống nhau, đáp án không hợp lệ, phương án kiểu "cả hai / tất cả" mà chưa ghi `"shuffle": false`, loại câu của đề thi không có bài tương ứng. Không đổi `ref` của câu đã import (nhãn nguồn = "<mã bài> – <ref>", là khoá để import lại khớp câu cũ). Định dạng một câu ghi ở đầu file script.
 
 Nguyên tắc xử lý dữ liệu nguồn: [.claude/rules/source-material.md](../.claude/rules/source-material.md).
