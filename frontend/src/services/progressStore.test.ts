@@ -28,6 +28,7 @@ function attempt(id: string, startedAt: string, questions: AttemptQuestion[]): A
     quizTitle: 'Đề',
     mode: 'PRACTICE',
     review: false,
+    daily: false,
     subjectSlug: 'attt',
     subjectName: 'An toàn thông tin',
     status: 'IN_PROGRESS',

@@ -11,6 +11,8 @@ interface RestartProps {
   onRestart: (() => void) | null
   /** Thay chữ mặc định của nút ("Làm lại" / "Luyện tiếp"), ví dụ lượt ôn câu sai. */
   restartLabel?: string
+  /** Thay lời nhắn mặc định khi luyện tập xong, ví dụ câu hỏi của ngày. */
+  doneMessage?: string
   restarting: boolean
 }
 
@@ -42,7 +44,13 @@ export function ExamOutcome({ result, status, onReviewNextMistake, ...restart }:
           Xem câu sai tiếp theo
         </Button>
       )}
-      <RestartActions backLabel="Về trang môn" {...restart} restartLabel={restart.restartLabel ?? 'Làm lại'} />
+      <RestartActions
+        backLabel="Về trang môn"
+        subjectSlug={restart.subjectSlug}
+        onRestart={restart.onRestart}
+        restarting={restart.restarting}
+        restartLabel={restart.restartLabel ?? 'Làm lại'}
+      />
     </Card>
   )
 }
@@ -52,12 +60,14 @@ interface PracticeOutcomeProps extends RestartProps {
 }
 
 /** Luyện tập làm hết câu của lượt: không chấm điểm (D-037), chỉ gợi ý luyện tiếp. */
-export function PracticeOutcome({ questionCount, subjectSlug, onRestart, restartLabel, restarting }: PracticeOutcomeProps) {
+export function PracticeOutcome({ questionCount, subjectSlug, onRestart, restartLabel, doneMessage, restarting }: PracticeOutcomeProps) {
   return (
     <Card title="Đã làm hết lượt này">
       <p>
         Bạn đã trả lời cả {questionCount} câu.{' '}
-        {restartLabel === undefined
+        {doneMessage !== undefined
+          ? doneMessage
+          : restartLabel === undefined
           ? 'Luyện tiếp để làm một lượt câu hỏi mới của bài này.'
           : onRestart === null
             ? 'Không còn câu nào sai, làm tốt lắm!'
@@ -74,7 +84,7 @@ export function PracticeOutcome({ questionCount, subjectSlug, onRestart, restart
   )
 }
 
-interface RestartActionsProps extends Omit<RestartProps, 'restartLabel'> {
+interface RestartActionsProps extends Omit<RestartProps, 'restartLabel' | 'doneMessage'> {
   restartLabel: string
   backLabel: string
 }

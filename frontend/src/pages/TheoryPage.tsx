@@ -1,13 +1,17 @@
-import { useCallback, useId, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { useCallback, useEffect, useId, type ReactNode } from 'react'
+import { useParams } from 'react-router'
 import AsyncContent from '../components/AsyncContent'
+import Breadcrumbs from '../components/Breadcrumbs'
 import Button from '../components/Button'
 import ButtonLink from '../components/ButtonLink'
 import CodeBlock from '../components/CodeBlock'
 import ErrorState from '../components/ErrorState'
+import ProgressBar from '../components/ProgressBar'
 import RichText from '../components/RichText'
+import { FlowDiagram, LayersDiagram, TilesDiagram } from '../components/TheoryVisuals'
 import { useAsync } from '../hooks/useAsync'
 import { useStartAttempt } from '../hooks/useStartAttempt'
+import { setLastSubject } from '../services/dailyStore'
 import { getChapterTheory } from '../services/learningService'
 import { chapterProgress, setTheoryRead, useSubjectProgress } from '../services/progressStore'
 import { getQuizzes } from '../services/quizService'
@@ -71,44 +75,64 @@ function TheoryContent({ theory, subject, quizzes }: TheoryData) {
   const previous = position > 0 ? withTheory[position - 1] : null
   const next = position !== -1 && position < withTheory.length - 1 ? withTheory[position + 1] : null
 
+  useEffect(() => setLastSubject(subject.slug), [subject.slug])
+  const subjectLink = `/subjects/${subject.slug}`
+
   return (
     <div className="space-y-6">
       <title>{`Lý thuyết: ${theory.chapterTitle} · Quiz Study`}</title>
-      <Link
-        to={`/subjects/${subject.slug}`}
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-      >
-        ← {subject.name}
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: subject.name, to: subjectLink },
+          { label: theory.chapterCode ?? theory.chapterTitle, to: subjectLink },
+          { label: 'Lý thuyết' },
+        ]}
+      />
 
-      <header>
-        <p className="text-sm font-semibold text-primary">Lý thuyết{theory.chapterCode && ` · ${theory.chapterCode}`}</p>
-        <h1 className="text-2xl font-bold sm:text-3xl">{theory.chapterTitle}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
-          <span>Khoảng {minutes} phút đọc</span>
-          <span aria-hidden="true">·</span>
-          <span>{theory.questionCount} câu hỏi để luyện</span>
-          {read && (
-            <span className="rounded-full border border-success bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
-              ✓ Đã đọc xong
-            </span>
-          )}
-        </p>
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{theory.chapterTitle}</h1>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+              <span>Khoảng {minutes} phút đọc</span>
+              <span aria-hidden="true">·</span>
+              <span>{theory.questionCount} câu hỏi để luyện</span>
+              {read && (
+                <span className="rounded-full border border-success bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
+                  ✓ Đã đọc xong
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {theory.questionCount > 0 && (
+              <ButtonLink variant="secondary" to={`${subjectLink}/chapters/${theory.chapterId}/study`}>
+                Học câu hỏi
+              </ButtonLink>
+            )}
+            {practice && practice.questionCount > 0 && (
+              <Button variant="dark" onClick={() => void starter.start(practice.id)} disabled={starter.pendingQuizId !== null}>
+                {starter.pendingQuizId === practice.id ? 'Đang tạo…' : 'Luyện tập'}
+              </Button>
+            )}
+          </div>
+        </div>
+        <ProgressBar value={done.correct} max={theory.questionCount} label="Câu làm đúng của bài" />
       </header>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-8">
+      <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
         {headings.length > 1 && (
-          <nav
-            aria-labelledby={tocId}
-            className="mb-6 rounded-xl border border-line bg-surface p-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:mb-0"
-          >
-            <h2 id={tocId} className="text-sm font-semibold">
+          <nav aria-labelledby={tocId} className="mb-6 lg:sticky lg:top-6 lg:mb-0">
+            <h2 id={tocId} className="flex items-center gap-2 font-semibold">
               Trong bài này
             </h2>
-            <ol className="mt-2 text-sm">
+            <ol className="mt-2 border-l-2 border-line text-sm">
               {headings.map((heading) => (
                 <li key={heading.index}>
-                  <a href={`#muc-${heading.index}`} className="block py-1 text-primary hover:underline">
+                  <a
+                    href={`#muc-${heading.index}`}
+                    className="-ml-0.5 block border-l-2 border-transparent py-1.5 pl-3 text-muted hover:border-primary hover:text-primary"
+                  >
                     {heading.text}
                   </a>
                 </li>
@@ -117,7 +141,7 @@ function TheoryContent({ theory, subject, quizzes }: TheoryData) {
           </nav>
         )}
 
-        <article className="min-w-0 space-y-4 rounded-xl border border-line bg-surface p-4 leading-relaxed shadow-sm sm:p-6 lg:col-start-1 lg:row-start-1">
+        <article className="min-w-0 space-y-4 rounded-2xl border border-line bg-surface p-5 leading-relaxed shadow-sm sm:p-8 lg:col-start-2">
           {theory.blocks.map((block, index) => (
             <TheoryBlockView key={index} block={block} anchor={`muc-${index}`} />
           ))}
@@ -241,6 +265,12 @@ export function TheoryBlockView({ block, anchor }: { block: TheoryBlock; anchor:
           {block.caption && <figcaption className="text-sm text-muted">{block.caption}</figcaption>}
         </figure>
       )
+    case 'flow':
+      return <FlowDiagram steps={block.steps} caption={block.caption} />
+    case 'layers':
+      return <LayersDiagram items={block.items} caption={block.caption} top={block.top} bottom={block.bottom} />
+    case 'tiles':
+      return <TilesDiagram items={block.items} caption={block.caption} />
     case 'note': {
       const style = NOTE_STYLE[block.tone ?? 'info']
       return (
@@ -271,6 +301,12 @@ function countWords(blocks: TheoryBlock[]): number {
           return [...block.headers, ...block.rows.flat()].join(' ')
         case 'code':
           return block.code
+        case 'flow':
+          return block.steps.map((step) => `${step.label} ${step.note ?? ''}`).join(' ')
+        case 'layers':
+          return block.items.map((item) => `${item.label} ${item.note ?? ''}`).join(' ')
+        case 'tiles':
+          return block.items.map((item) => `${item.title} ${item.text ?? ''}`).join(' ')
         default:
           return block.text
       }

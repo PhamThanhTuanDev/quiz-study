@@ -82,7 +82,8 @@ describe('StudyPage', () => {
 
     const second = await screen.findByRole('article', { name: 'Câu 2/2' })
     expect(second).toHaveTextContent('Đã sửa so với tài liệu: thêm phương án sai thứ hai.')
-    expect(screen.getByRole('link', { name: '← Nhập môn lập trình Python' })).toHaveAttribute('href', '/subjects/python')
+    const crumbs = screen.getByRole('navigation', { name: 'Vị trí trang' })
+    expect(within(crumbs).getByRole('link', { name: 'Nhập môn lập trình Python' })).toHaveAttribute('href', '/subjects/python')
   })
 
   it('labels the questions written in addition to the source documents, and explains the label (D-053)', async () => {

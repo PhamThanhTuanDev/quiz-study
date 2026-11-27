@@ -95,6 +95,8 @@ export default function QuestionView({ question, total, mode, locked, checking, 
       </div>
       <p className="text-base whitespace-pre-line sm:text-lg">{question.content}</p>
       {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
+      {/* Gợi ý ngay dưới đề, trước phần trả lời (như "See hint" của các nền tảng học lập trình). */}
+      {question.hint && !revealed && !locked && <HintBox key={question.questionId} hint={question.hint} />}
 
       {isText ? (
         <TextAnswer
@@ -132,8 +134,6 @@ export default function QuestionView({ question, total, mode, locked, checking, 
           </div>
         </fieldset>
       )}
-
-      {question.hint && !revealed && !locked && <HintBox key={question.questionId} hint={question.hint} />}
 
       {canCheck && (
         <ShortcutHint keys="Enter">

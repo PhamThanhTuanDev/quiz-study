@@ -20,6 +20,11 @@ export function saveAnswer(attemptId: string, questionId: number, payload: Answe
   return apiPut<SaveAnswerResult>(`/attempts/${encodeURIComponent(attemptId)}/answers/${questionId}`, payload)
 }
 
+/** Câu hỏi của ngày (D-061): `date` là ngày theo giờ máy người học (YYYY-MM-DD). */
+export function startDailyAttempt(subjectSlug: string, date: string): Promise<Attempt> {
+  return apiPost<Attempt>(`/subjects/${encodeURIComponent(subjectSlug)}/daily-attempts`, { date })
+}
+
 /** Ôn lại các câu đã làm sai (D-060): một lượt luyện tập gồm đúng các câu này, không giới hạn thời gian. */
 export function startReviewAttempt(subjectSlug: string, questionIds: number[]): Promise<Attempt> {
   return apiPost<Attempt>(`/subjects/${encodeURIComponent(subjectSlug)}/review-attempts`, { questionIds })

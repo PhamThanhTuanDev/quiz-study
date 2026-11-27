@@ -1,12 +1,14 @@
-import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { useParams } from 'react-router'
 import AsyncContent from '../components/AsyncContent'
+import Breadcrumbs from '../components/Breadcrumbs'
 import Button from '../components/Button'
 import EmptyState from '../components/EmptyState'
 import RichText from '../components/RichText'
 import ShortcutHint from '../components/ShortcutHint'
 import { useAsync } from '../hooks/useAsync'
 import { useHotkey } from '../hooks/useHotkey'
+import { setLastSubject } from '../services/dailyStore'
 import { getSubjectReference } from '../services/learningService'
 import { referenceKey, setRemembered, useSubjectProgress } from '../services/progressStore'
 import { filterEntries, type FlatEntry } from '../services/referenceSearch'
@@ -40,6 +42,7 @@ function ReferenceContent({ reference }: { reference: SubjectReference }) {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<string | null>(null)
   const progress = useSubjectProgress(reference.subjectSlug)
+  useEffect(() => setLastSubject(reference.subjectSlug), [reference.subjectSlug])
   const remembered = useMemo(() => new Set(progress.remembered), [progress.remembered])
 
   const entries = useMemo(
@@ -66,8 +69,8 @@ function ReferenceContent({ reference }: { reference: SubjectReference }) {
       <title>{`Tra cứu: ${reference.subjectName} · Quiz Study`}</title>
       <BackLink reference={reference} />
       <header>
-        <p className="text-sm font-semibold text-primary">Tra cứu</p>
-        <h1 className="text-2xl font-bold sm:text-3xl">Bảng tra cứu & thẻ ghi nhớ</h1>
+        <span className="rounded-md bg-primary-soft px-2.5 py-1 text-sm font-medium text-primary">Tra cứu</span>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Bảng tra cứu & thẻ ghi nhớ</h1>
         <p className="mt-1 text-muted">
           {entries.length} mục · đã nhớ {rememberedCount}/{entries.length}
         </p>
@@ -146,14 +149,7 @@ function ReferenceContent({ reference }: { reference: SubjectReference }) {
 }
 
 function BackLink({ reference }: { reference: SubjectReference }) {
-  return (
-    <Link
-      to={`/subjects/${reference.subjectSlug}`}
-      className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-    >
-      ← {reference.subjectName}
-    </Link>
-  )
+  return <Breadcrumbs items={[{ label: reference.subjectName, to: `/subjects/${reference.subjectSlug}` }, { label: 'Tra cứu' }]} />
 }
 
 function GroupChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {

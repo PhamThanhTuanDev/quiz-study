@@ -8,20 +8,31 @@
  * tiếng Việt tốt và không phải tải thêm.
  */
 @theme {
+  /* Giao diện D-062: bố cục kiểu nền tảng học trực tuyến (thanh trên tối, lộ trình, thẻ trắng trên nền xám lạnh),
+     màu riêng của Quiz Study: xanh tím than. */
   /* Nền và bề mặt */
-  --color-canvas: #fafaf9; /* nền trang, giấy ấm (stone-50) */
-  --color-surface: #ffffff; /* thẻ, header */
-  --color-line: #e7e5e4; /* viền nhạt (stone-200) */
-  --color-line-strong: #d6d3d1; /* viền nút, ô nhập (stone-300) */
+  --color-canvas: #f4f5f9; /* nền trang, xám lạnh */
+  --color-surface: #ffffff; /* thẻ */
+  --color-line: #e3e5ee; /* viền nhạt */
+  --color-line-strong: #cdd1df; /* viền nút, ô nhập */
 
   /* Chữ */
-  --color-ink: #1c1917; /* chữ chính (stone-900) */
-  --color-muted: #57534e; /* chữ phụ (stone-600), tương phản ≈ 7:1 trên nền */
+  --color-ink: #131629; /* chữ chính */
+  --color-muted: #4d5470; /* chữ phụ, tương phản ≈ 7:1 trên nền */
 
   /* Màu chính, chỉ dùng cho hành động và điểm nhấn */
-  --color-primary: #0f766e; /* teal-700, tương phản ≈ 5.5:1 với chữ trắng */
-  --color-primary-hover: #115e59; /* teal-800 */
-  --color-primary-soft: #f0fdfa; /* teal-50, nền mục đang chọn */
+  --color-primary: #3b34c4; /* xanh tím than, tương phản ≈ 8:1 với chữ trắng */
+  --color-primary-hover: #2e28a0;
+  --color-primary-soft: #eef0ff; /* nền mục đang chọn */
+
+  /* Thanh điều hướng tối và dải "hôm nay" bên dưới */
+  --color-nav: #0d0f1d;
+  --color-nav-raised: #1a1d33;
+  --color-nav-text: #c7cbe0; /* tương phản ≈ 11:1 trên nền nav */
+
+  /* Thanh tiến độ chuyển màu */
+  --color-progress-from: #5b54ec;
+  --color-progress-to: #2fb3e0;
 
   /* Màu ngữ nghĩa: đúng / sai / cần chú ý */
   --color-success: #15803d; /* green-700 */

@@ -35,6 +35,7 @@ function attempt(extra: Partial<Attempt>): Attempt {
     quizTitle: 'Luyện tập: Hàm',
     mode: 'PRACTICE',
     review: false,
+    daily: false,
     subjectSlug: 'python',
     subjectName: 'Nhập môn lập trình Python',
     status: 'IN_PROGRESS',

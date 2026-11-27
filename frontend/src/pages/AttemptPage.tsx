@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { ExamOutcome, PracticeOutcome } from '../components/AttemptOutcome'
 import AsyncContent from '../components/AsyncContent'
+import Breadcrumbs from '../components/Breadcrumbs'
 import Button from '../components/Button'
 import CountdownTimer from '../components/CountdownTimer'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
+import ProgressBar from '../components/ProgressBar'
 import QuestionNavigator from '../components/QuestionNavigator'
 import QuestionView from '../components/QuestionView'
 import ShortcutHint from '../components/ShortcutHint'
@@ -76,12 +78,15 @@ function AttemptContent({ initial }: { initial: Attempt }) {
   const stillWrong = attempt.review ? wrongQuestionIds(progress) : []
   const restartProps = {
     subjectSlug: attempt.subjectSlug,
-    onRestart: attempt.review
+    onRestart: attempt.daily
+      ? null
+      : attempt.review
       ? stillWrong.length > 0
         ? () => void restart.startReview(attempt.subjectSlug, stillWrong)
         : null
       : () => void restart.start(attempt.quizId),
     restartLabel: attempt.review ? `Ôn tiếp ${stillWrong.length} câu còn sai` : undefined,
+    doneMessage: attempt.daily ? 'Xong câu hỏi của ngày. Mai có câu mới, nhớ quay lại để giữ chuỗi ngày học!' : undefined,
     restarting: restart.pendingQuizId !== null,
   }
   const nextMistake = nextMistakeIndex(attempt, currentIndex)
@@ -94,23 +99,21 @@ function AttemptContent({ initial }: { initial: Attempt }) {
   return (
     <div className="space-y-6">
       <title>{`${attempt.quizTitle} · Quiz Study`}</title>
-      <Link
-        to={`/subjects/${attempt.subjectSlug}`}
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-      >
-        ← {attempt.subjectName}
-      </Link>
+      <Breadcrumbs items={[{ label: attempt.subjectName, to: `/subjects/${attempt.subjectSlug}` }, { label: attempt.quizTitle }]} />
 
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="space-y-4">
         <div>
-          <p className="text-sm font-semibold text-primary">{MODE_LABEL[attempt.mode]}</p>
-          <h1 className="text-2xl font-bold sm:text-3xl">{attempt.quizTitle}</h1>
+          <span className="rounded-md bg-primary-soft px-2.5 py-1 text-sm font-medium text-primary">
+            {attempt.daily ? 'Câu hỏi của ngày' : attempt.review ? 'Ôn câu sai' : MODE_LABEL[attempt.mode]}
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{attempt.quizTitle}</h1>
           {!showTimerBar && (
-            <p className="mt-1 text-muted">
+            <p className="mt-2 text-muted">
               Đã trả lời {answeredCount}/{total} câu
             </p>
           )}
         </div>
+        <ProgressBar value={answeredCount} max={total} label="Số câu đã trả lời" />
       </header>
 
       {showTimerBar && attempt.remainingSeconds !== null && (
@@ -137,9 +140,9 @@ function AttemptContent({ initial }: { initial: Attempt }) {
       {error && <ErrorState title="Chưa thực hiện được" message={error} />}
       {restart.error && <ErrorState title="Không tạo được lượt làm mới" message={restart.error} />}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-8">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-8">
         <div className="space-y-6">
-          <div className="rounded-xl border border-line bg-surface p-4 shadow-sm sm:p-6">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-8">
             <QuestionView
               key={question.questionId}
               question={question}
@@ -181,7 +184,8 @@ function AttemptContent({ initial }: { initial: Attempt }) {
           )}
         </div>
 
-        <aside className="mt-6 lg:mt-0" aria-label="Các câu hỏi">
+        <aside className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-sm lg:sticky lg:top-6 lg:mt-0" aria-label="Các câu hỏi">
+          <h2 className="mb-3 text-sm font-semibold text-muted">Danh sách câu</h2>
           <QuestionNavigator questions={attempt.questions} currentIndex={currentIndex} onSelect={goTo} />
         </aside>
       </div>

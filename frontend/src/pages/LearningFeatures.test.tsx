@@ -41,6 +41,7 @@ function attempt(questions: AttemptQuestion[], extra: Partial<Attempt> = {}): At
     quizTitle: 'Luyện tập: Chương 3',
     mode: 'PRACTICE',
     review: false,
+    daily: false,
     subjectSlug: 'attt',
     subjectName: 'An toàn thông tin',
     status: 'IN_PROGRESS',
@@ -192,6 +193,9 @@ describe('theory page', () => {
         { type: 'heading', text: 'Mối đe doạ' },
         { type: 'code', code: 'nmap -sV 10.0.0.5' },
         { type: 'note', tone: 'warning', text: 'Chỉ quét máy được phép.' },
+        { type: 'flow', steps: [{ label: 'Phòng ngừa' }, { label: 'Phát hiện', note: 'IDS' }], caption: 'Chiến lược' },
+        { type: 'layers', top: 'Địa chỉ cao', items: [{ label: 'Return address', tone: 'danger' }] },
+        { type: 'tiles', items: [{ title: 'Bí mật', text: 'Chỉ người **được phép**', icon: '🔒' }] },
       ],
     }
     mockApi({
@@ -207,6 +211,10 @@ describe('theory page', () => {
     expect(screen.getByText('bảo mật').tagName).toBe('STRONG')
     expect(screen.getByRole('cell', { name: 'Bí mật' })).toBeInTheDocument()
     expect(screen.getByRole('complementary', { name: 'Lưu ý' })).toHaveTextContent('Chỉ quét máy được phép.')
+    // Hình minh hoạ vẽ bằng CSS (D-063): chữ vẫn là chữ, đọc được bằng trình đọc màn hình.
+    expect(screen.getByText('Chiến lược').closest('figure')).toHaveTextContent(/Bước 1: Phòng ngừa.*Bước 2: Phát hiệnIDS/)
+    expect(screen.getByText('Return address')).toBeInTheDocument()
+    expect(screen.getByText('được phép').tagName).toBe('STRONG')
     expect(screen.getByRole('link', { name: 'Chương 2 →' })).toHaveAttribute('href', '/subjects/attt/chapters/2/theory')
 
     fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu đã đọc xong' }))
@@ -271,7 +279,7 @@ describe('subject page progress', () => {
     renderRoute('/subjects/attt')
 
     expect(await screen.findByRole('link', { name: 'Lý thuyết Tổng quan' })).toHaveTextContent('✓ Lý thuyết')
-    expect(screen.getByText('Đã làm 2/10 · đúng 1 · sai 1')).toBeInTheDocument()
+    expect(screen.getByText(/Đã làm 2\/10 · đúng 1 · sai 1/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Mở bảng tra cứu' })).toHaveAttribute('href', '/subjects/attt/reference')
 
     fireEvent.click(screen.getByRole('button', { name: 'Ôn lại 1 câu làm sai' }))

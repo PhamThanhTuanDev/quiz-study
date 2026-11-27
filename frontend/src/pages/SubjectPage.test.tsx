@@ -30,6 +30,7 @@ const NEW_ATTEMPT: Attempt = {
   quizTitle: 'Luyện tập: Bài 2',
   mode: 'PRACTICE',
   review: false,
+  daily: false,
   subjectSlug: 'gdqp',
   subjectName: GDQP.name,
   status: 'IN_PROGRESS',
@@ -54,12 +55,15 @@ describe('SubjectPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Giáo dục quốc phòng và an ninh' })).toBeInTheDocument()
     expect(screen.getByText('2 bài · 36 câu hỏi')).toBeInTheDocument()
-    const chapters = within(screen.getByRole('region', { name: 'Các bài' })).getAllByRole('listitem')
+    const chapters = within(screen.getByRole('region', { name: 'Lộ trình học' })).getAllByRole('listitem')
     expect(chapters).toHaveLength(2)
     expect(chapters[0]).toHaveTextContent('Bài 1')
     expect(chapters[0]).toHaveTextContent('6 câu')
     expect(chapters[1]).toHaveTextContent('Quan điểm cơ bản')
-    expect(screen.getByRole('link', { name: '← Tất cả môn học' })).toHaveAttribute('href', '/')
+    // Chưa làm bài nào: bài đầu là bài đang học, mở sẵn; bài sau thu gọn.
+    expect(within(chapters[0]).getByRole('button', { name: /môn học, Đang học/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(chapters[1]).getByRole('button', { name: /Quan điểm cơ bản, Chưa xong/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('link', { name: 'Đổi môn →' })).toHaveAttribute('href', '/')
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/subjects/gdqp', expect.anything())
   })
 
@@ -72,6 +76,7 @@ describe('SubjectPage', () => {
     expect(exam).toHaveTextContent('36 câu ngẫu nhiên · 45 phút')
     expect(within(exam).getByRole('button', { name: 'Bắt đầu thi thử' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Luyện tập Đối tượng, nhiệm vụ, phương pháp nghiên cứu môn học' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: /Quan điểm cơ bản, Chưa xong/ }))
     expect(screen.getByRole('button', { name: 'Luyện tập Quan điểm cơ bản' })).toBeEnabled()
   })
 
@@ -107,7 +112,8 @@ describe('SubjectPage', () => {
 
     renderRoute('/subjects/gdqp')
 
-    const study = await screen.findByRole('link', { name: 'Học Quan điểm cơ bản' })
+    fireEvent.click(await screen.findByRole('button', { name: /Quan điểm cơ bản, Chưa xong/ }))
+    const study = screen.getByRole('link', { name: 'Học Quan điểm cơ bản' })
     expect(study).toHaveAttribute('href', '/subjects/gdqp/chapters/2/study')
     const chapterRow = study.closest('li')
     expect(chapterRow).not.toBeNull()
@@ -123,7 +129,8 @@ describe('SubjectPage', () => {
     })
     renderRoute('/subjects/gdqp')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Luyện tập Quan điểm cơ bản' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Quan điểm cơ bản, Chưa xong/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Luyện tập Quan điểm cơ bản' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Luyện tập: Bài 2' })).toBeInTheDocument()
     expect(screen.getByText('Câu hỏi đầu tiên')).toBeInTheDocument()

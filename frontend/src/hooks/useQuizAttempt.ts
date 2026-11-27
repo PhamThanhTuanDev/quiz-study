@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../services/apiClient'
 import { getAttempt, saveAnswer, submitAttempt } from '../services/quizService'
+import { recordAnswered, setLastSubject } from '../services/dailyStore'
 import { isAnswered, recordAttempt } from '../services/progressStore'
 import { rememberAttempt } from '../services/recentAttempts'
 import type { AnswerPayload, Attempt, AttemptQuestion } from '../types/quiz'
@@ -49,6 +50,7 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
     // Tiến độ theo bài và danh sách câu sai (D-060): ghi các câu đã có đáp án (luyện tập đã kiểm tra, thi đã nộp).
     recordAttempt(attempt)
   }, [attempt])
+  useEffect(() => setLastSubject(attempt.subjectSlug), [attempt.subjectSlug])
 
   const { id: attemptId, mode } = attempt
 
@@ -93,6 +95,7 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
         setChecking(questionId, true)
         try {
           const result = await saveAnswer(attemptId, questionId, payload)
+          recordAnswered(attemptId, questionId)
           updateQuestion(questionId, {
             selectedAnswerId: result.selectedAnswerId,
             selectedAnswerIds: result.selectedAnswerIds,
@@ -115,6 +118,8 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
       saveQueue.current = save.catch(() => undefined)
       try {
         await save
+        // Mục tiêu hôm nay / chuỗi ngày (D-061): bỏ chọn hết hoặc xoá chữ không tính là đã làm.
+        if (!isEmptyPayload(payload)) recordAnswered(attemptId, questionId)
       } catch (saveError) {
         updateQuestion(questionId, {
           selectedAnswerId: previous?.selectedAnswerId ?? null,
@@ -149,6 +154,12 @@ export function useQuizAttempt(initial: Attempt): QuizAttemptControls {
   )
 
   return { attempt, currentIndex, goTo, answer, checkingQuestionIds, submit, submitting, error }
+}
+
+function isEmptyPayload(payload: AnswerPayload): boolean {
+  if ('answerIds' in payload) return payload.answerIds.length === 0
+  if ('text' in payload) return payload.text.trim() === ''
+  return false
 }
 
 /** Thi thử: câu trả lời hiện ngay trên màn hình trong lúc lưu (giống cách server sẽ lưu: rỗng là bỏ trống). */

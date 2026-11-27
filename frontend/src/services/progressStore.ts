@@ -212,8 +212,23 @@ export function wrongQuestionIds(progress: SubjectProgress, chapterId?: number):
     .map(([id]) => Number(id))
 }
 
+/** Tiến độ cả môn: số câu đã làm ít nhất một lần và số câu lần gần nhất làm đúng. */
+export function subjectTotals(progress: SubjectProgress): { answered: number; correct: number } {
+  const records = Object.values(progress.questions)
+  return { answered: records.length, correct: records.filter((record) => record.correct).length }
+}
+
 export function countWrong(progress: SubjectProgress): number {
   return Object.values(progress.questions).filter((record) => !record.correct).length
+}
+
+/** Tiến độ của mọi môn (trang chủ), tự cập nhật khi có thay đổi. Môn chưa có gì: dùng {@link progressOf}. */
+export function useAllProgress(): Readonly<Record<string, SubjectProgress>> {
+  return useSyncExternalStore(subscribe, readAll)
+}
+
+export function progressOf(all: Readonly<Record<string, SubjectProgress>>, slug: string): SubjectProgress {
+  return all[slug] ?? EMPTY_SUBJECT
 }
 
 /** Tiến độ của một môn, tự cập nhật khi có thay đổi (kể cả từ tab khác). */

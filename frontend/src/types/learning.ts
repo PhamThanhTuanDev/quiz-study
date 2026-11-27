@@ -9,6 +9,28 @@ export type TheoryBlock =
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'code'; code: string; caption?: string | null; language?: string | null }
   | { type: 'note'; text: string; tone?: 'info' | 'tip' | 'warning'; title?: string | null }
+  | { type: 'flow'; steps: VisualItem[]; caption?: string | null }
+  | { type: 'layers'; items: VisualItem[]; caption?: string | null; top?: string | null; bottom?: string | null }
+  | { type: 'tiles'; items: TileItem[]; caption?: string | null }
+
+/** Màu của ô trong hình minh hoạ (D-063). */
+export type VisualTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
+
+/** Một ô của sơ đồ bước (`flow`) hoặc một lớp (`layers`). */
+export interface VisualItem {
+  label: string
+  note?: string | null
+  tone?: VisualTone
+  icon?: string | null
+}
+
+/** Một ô khái niệm (`tiles`). */
+export interface TileItem {
+  title: string
+  text?: string | null
+  tone?: VisualTone
+  icon?: string | null
+}
 
 /** Lý thuyết của một bài (khớp GET /subjects/{slug}/chapters/{id}/theory). */
 export interface ChapterTheory {

@@ -9,6 +9,7 @@ function attempt(id: string, startedAt: string, extra: Partial<Attempt> = {}): A
     quizTitle: `Đề ${id}`,
     mode: 'EXAM',
     review: false,
+    daily: false,
     subjectSlug: 'python',
     subjectName: 'Nhập môn lập trình Python',
     status: 'IN_PROGRESS',

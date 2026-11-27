@@ -100,6 +100,8 @@ export interface Attempt {
   mode: QuizMode
   /** Lượt "Ôn lại câu đã làm sai" (D-060): "Làm lại" là ôn tiếp các câu còn sai, không phải làm lại một đề. */
   review: boolean
+  /** Lượt "Câu hỏi của ngày" (D-061): một câu, không có "Làm lại". */
+  daily: boolean
   subjectSlug: string
   subjectName: string
   status: AttemptStatus

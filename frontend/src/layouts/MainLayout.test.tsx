@@ -22,7 +22,7 @@ describe('MainLayout', () => {
     renderRoute('/')
 
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
-    expect(within(nav).getByRole('link', { name: 'Trang chủ' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Môn học' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('offers a skip link that jumps to the main content', () => {

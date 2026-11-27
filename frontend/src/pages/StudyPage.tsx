@@ -1,8 +1,9 @@
-import { type Ref, useCallback, useId, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { type Ref, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useParams } from 'react-router'
 import AnswerContent from '../components/AnswerContent'
 import AsyncContent from '../components/AsyncContent'
 import AuthoredBadge from '../components/AuthoredBadge'
+import Breadcrumbs from '../components/Breadcrumbs'
 import CodeBlock from '../components/CodeBlock'
 import EmptyState from '../components/EmptyState'
 import ImageZoom from '../components/ImageZoom'
@@ -11,6 +12,7 @@ import QuestionNavigator from '../components/QuestionNavigator'
 import { scrollBehavior } from '../components/scrollBehavior'
 import { useActiveIndex } from '../hooks/useActiveIndex'
 import { useAsync } from '../hooks/useAsync'
+import { setLastSubject } from '../services/dailyStore'
 import { getStudyChapter } from '../services/studyService'
 import type { StudyAnswer, StudyChapter, StudyQuestion } from '../types/study'
 import NotFoundPage from './NotFoundPage'
@@ -41,6 +43,7 @@ function StudyContent({ chapter }: { chapter: StudyChapter }) {
   const cardRefs = useRef<(HTMLElement | null)[]>([])
   const { activeIndex, setActiveIndex } = useActiveIndex(cardRefs, total)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  useEffect(() => setLastSubject(chapter.subjectSlug), [chapter.subjectSlug])
 
   // Chọn câu ở lưới (D-051) hoặc ngăn kéo (D-052): đóng ngăn kéo, cuộn tới câu đó và chuyển focus vào câu,
   // để người dùng bàn phím đọc tiếp từ đó.
@@ -56,16 +59,19 @@ function StudyContent({ chapter }: { chapter: StudyChapter }) {
   return (
     <div className="space-y-6">
       <title>{`Học: ${chapter.chapterTitle} · Quiz Study`}</title>
-      <Link
-        to={`/subjects/${chapter.subjectSlug}`}
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-      >
-        ← {chapter.subjectName}
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: chapter.subjectName, to: `/subjects/${chapter.subjectSlug}` },
+          { label: chapter.chapterCode ?? chapter.chapterTitle, to: `/subjects/${chapter.subjectSlug}` },
+          { label: 'Học' },
+        ]}
+      />
 
       <header>
-        <p className="text-sm font-semibold text-primary">Học{chapter.chapterCode && ` · ${chapter.chapterCode}`}</p>
-        <h1 className="text-2xl font-bold sm:text-3xl">{chapter.chapterTitle}</h1>
+        <span className="rounded-md bg-primary-soft px-2.5 py-1 text-sm font-medium text-primary">
+          Học{chapter.chapterCode && ` · ${chapter.chapterCode}`}
+        </span>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{chapter.chapterTitle}</h1>
         <p className="mt-1 text-muted">{total} câu · đáp án đúng được tô xanh</p>
         {/* Chú thích nhãn trên các câu (D-053): người học biết câu nào không có trong tài liệu gốc. */}
         {authoredCount > 0 && (
@@ -134,7 +140,7 @@ function StudyQuestionCard({ question, total, ref }: StudyQuestionCardProps) {
       ref={ref}
       aria-labelledby={headingId}
       tabIndex={-1}
-      className="scroll-mt-4 space-y-4 rounded-xl border border-line bg-surface p-4 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-6"
+      className="scroll-mt-4 space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-8"
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={headingId} className="text-sm font-semibold text-primary">

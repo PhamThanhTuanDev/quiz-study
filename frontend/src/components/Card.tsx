@@ -13,7 +13,7 @@ export default function Card({ title, children, className }: CardProps) {
   return (
     <section
       aria-labelledby={title ? titleId : undefined}
-      className={['rounded-xl border border-line bg-surface p-4 shadow-sm sm:p-6', className]
+      className={['rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-6', className]
         .filter(Boolean)
         .join(' ')}
     >
