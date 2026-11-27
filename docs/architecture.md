@@ -166,9 +166,12 @@ API dự kiến (chốt chi tiết ở từng phase):
 | GET | `/api/v1/subjects/{slug}` | ✔ Chi tiết môn + các bài (số câu mỗi bài). Không có hoặc chưa publish → 404 | 4 |
 | GET | `/api/v1/subjects/{slug}/quizzes` | ✔ Các đề của môn: đề cả môn trước, rồi theo thứ tự bài; số câu thực tế mỗi lượt | 5 |
 | GET | `/api/v1/subjects/{slug}/chapters/{chapterId}/study` | ✔ Chế độ học (D-044): mọi câu `PUBLISHED` của bài kèm đáp án đúng và giải thích. Bài không thuộc môn → 404 | sau 10 |
+| GET | `/api/v1/subjects/{slug}/chapters/{chapterId}/theory` | ✔ Lý thuyết của bài (D-059): danh sách khối nội dung. Bài chưa có lý thuyết → 404 | sau 10 |
+| GET | `/api/v1/subjects/{slug}/reference` | ✔ Bảng tra cứu của môn, gom theo nhóm (D-059) | sau 10 |
+| POST | `/api/v1/subjects/{slug}/review-attempts` | ✔ Ôn lại câu làm sai (D-060): body `{questionIds}` (1–50), tạo lượt luyện tập gồm đúng các câu đó; không còn câu nào → 409 | sau 10 |
 | POST | `/api/v1/quizzes/{quizId}/attempts` | ✔ Bắt đầu lượt làm → 201 + `Location`; câu hỏi và phương án **không kèm đáp án đúng** | 5 |
 | GET | `/api/v1/attempts/{attemptId}` | ✔ Mở lại lượt làm (tải lại trang); thi thử quá hạn thì được chấm. Thi thử đã kết thúc: kèm đáp án đúng của mọi câu để xem lại (D-038) | 5–6 |
-| PUT | `/api/v1/attempts/{attemptId}/answers/{questionId}` | ✔ Lưu lựa chọn. Luyện tập: trả đúng/sai + đáp án đúng **của câu đó**, khoá câu | 5 |
+| PUT | `/api/v1/attempts/{attemptId}/answers/{questionId}` | ✔ Lưu câu trả lời: `{answerId}` / `{answerIds}` (chọn nhiều) / `{text}` (gõ câu trả lời) theo loại câu (D-059). Luyện tập: trả đúng/sai + đáp án đúng **của câu đó**, khoá câu | 5 |
 | POST | `/api/v1/attempts/{attemptId}/submit` | ✔ Nộp bài thi thử; server chấm thang 10 (luyện tập → 409) | 5 |
 | GET | `/api/v1/media/{sha256}` | ✔ Ảnh của phương án (D-055); địa chỉ theo mã băm nội dung nên lưu đệm lâu dài (`immutable`, ETag) | sau 10 |
 | POST | `/api/v1/admin/migrate`, `/api/v1/admin/import[?replace=true]` | ✔ Chạy migration, import môn (D-056). Cần `Authorization: Bearer <admin_token>`; chưa đặt mã → 404 | sau 10 |

@@ -189,6 +189,7 @@ Dùng từ Phase 7 (Authentication).
 | `code` | VARCHAR(50) | NULL | Mã ngắn theo nguồn, ví dụ `BAI-01`, `C02` |
 | `title` | VARCHAR(255) | NOT NULL | |
 | `description` | TEXT | NULL | |
+| `theory` | JSON | NULL | Lý thuyết của bài (D-059): danh sách khối `heading` / `paragraph` / `list` / `table` / `code` / `note`. NULL: bài chưa có lý thuyết |
 | `display_order` | INT | NOT NULL | Thứ tự trong môn |
 | `created_at`, `updated_at` | DATETIME(6) | NOT NULL | |
 
@@ -200,11 +201,12 @@ Index: `(subject_id, display_order)`. Môn không chia chương thì tạo một
 |---|---|---|---|
 | `id` | BIGINT | **PK** | |
 | `chapter_id` | BIGINT | NOT NULL, **FK → chapters.id** (ON DELETE RESTRICT) | Biết môn qua chương |
-| `question_type` | VARCHAR(30) | NOT NULL | Hiện chỉ có `SINGLE_CHOICE`. Câu điền khuyết của tài liệu được chuyển thành trắc nghiệm A–D (D-026). Dạng khác (`MULTIPLE_CHOICE`…) thêm khi có môn cần, xem mục 8 |
+| `question_type` | VARCHAR(30) | NOT NULL | `SINGLE_CHOICE` · `MULTIPLE_CHOICE` (chọn nhiều, đủ và đúng hết mới tính đúng) · `TEXT_INPUT` (gõ câu trả lời; `answers` là các cách viết được chấp nhận, đều đúng) (D-059). Câu điền khuyết của tài liệu được chuyển thành trắc nghiệm A–D (D-026) |
 | `category` | VARCHAR(50) | NULL | Loại câu trong môn, dùng để rút câu cho từng phần của đề thi thử (D-055), ví dụ Python: `khai-niem`, `packages`, `ket-qua`, `bieu-do`, `dien-code`, `tim-loi`. Là dữ liệu của môn (file import khai báo), không phải enum. NULL: chưa xếp loại |
 | `content` | TEXT | NOT NULL | Nội dung đề, giữ nguyên chữ của tài liệu |
 | `code_snippet` | TEXT | NULL | Đoạn code kèm đề (Python). Hiển thị dạng `<pre>` giữ thụt lề |
 | `explanation` | TEXT | NULL | Giải thích (tài liệu hiện chưa có; để trống, **không tự viết**) |
+| `hint` | TEXT | NULL | Gợi ý cho nút "Xem gợi ý" ở luyện tập (D-059); không gửi trong thi thử |
 | `shuffle_answers` | BOOLEAN | NOT NULL, mặc định TRUE | FALSE cho câu có "Tất cả đều đúng", "Cả 3 đáp án trên"… |
 | `status` | VARCHAR(20) | NOT NULL | `DRAFT` · `NEEDS_REVIEW` · `PUBLISHED` · `ARCHIVED`. Chỉ `PUBLISHED` được dùng trong bài thi |
 | `review_note` | VARCHAR(500) | NULL | Lý do cần duyệt, ví dụ "Tài liệu không có đáp án", "Chỉ tô đỏ một phần phương án A" |
@@ -218,6 +220,8 @@ Index: `(chapter_id, status)`, `(category, status)`.
 
 Quy tắc toàn vẹn (kiểm tra khi import, hàm `validate_import`, vì MySQL khó ràng buộc trực tiếp):
 - `SINGLE_CHOICE` phải có ≥ 2 phương án và **đúng 1** phương án `is_correct = TRUE`.
+- `MULTIPLE_CHOICE` phải có ≥ 2 phương án và ≥ 1 phương án đúng. `TEXT_INPUT` phải có ≥ 1 cách viết, mọi dòng đều `is_correct = TRUE`, không dùng `blanks` / ảnh.
+- Câu đã có người làm không được đổi loại câu.
 - Câu `PUBLISHED` phải qua kiểm tra trên. Câu không đạt thì giữ ở `DRAFT` / `NEEDS_REVIEW`.
 
 ### 4.5 `answers`: phương án trả lời
@@ -281,7 +285,9 @@ Index: `(user_id, started_at)` cho trang lịch sử; `(quiz_id, score)` cho x�
 | `id` | BIGINT | **PK** | |
 | `quiz_result_id` | BIGINT | NOT NULL, **FK → quiz_results.id** (ON DELETE CASCADE) | |
 | `question_id` | BIGINT | NOT NULL, **FK → questions.id** | |
-| `selected_answer_id` | BIGINT | NULL, **FK → answers.id** | NULL nghĩa là chưa chọn / bỏ trống |
+| `selected_answer_id` | BIGINT | NULL, **FK → answers.id** | Câu `SINGLE_CHOICE`; NULL nghĩa là chưa chọn / bỏ trống |
+| `selected_answer_ids` | JSON | NULL | Câu `MULTIPLE_CHOICE`: id các phương án đã chọn, tăng dần (D-059) |
+| `text_answer` | VARCHAR(500) | NULL | Câu `TEXT_INPUT`: câu trả lời đã chuẩn hoá khoảng trắng (D-059) |
 | `question_order` | INT | NOT NULL | Thứ tự câu trong lượt làm |
 | `is_correct` | BOOLEAN | NULL | Server tính khi nộp bài |
 | `answered_at` | DATETIME(6) | NULL | |
@@ -315,6 +321,22 @@ Hosting chỉ có database và thư mục web; lưu ảnh trong database để i
 | `created_at` | DATETIME(6) | NOT NULL | |
 
 Import tự xoá ảnh không còn phương án nào dùng.
+
+### 4.11 `reference_entries`: bảng tra cứu của môn (D-059)
+Ví dụ lệnh Kali/Linux của môn An toàn thông tin. Không ai "làm" mục tra cứu nên import xoá và ghi lại toàn bộ mỗi lần.
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| `id` | BIGINT | **PK** | |
+| `subject_id` | BIGINT | NOT NULL, **FK → subjects.id** (ON DELETE CASCADE) | |
+| `group_title` | VARCHAR(255) | NOT NULL | Tên nhóm, ví dụ "Mạng và Nmap" |
+| `term` | VARCHAR(255) | NOT NULL | Lệnh / thuật ngữ |
+| `description` | TEXT | NOT NULL | Ý nghĩa (`code`, **đậm** như phần lý thuyết) |
+| `example` | TEXT | NULL | Ví dụ dùng |
+| `display_order` | INT | NOT NULL | Thứ tự trong file import |
+| `created_at`, `updated_at` | DATETIME(6) | NOT NULL | |
+
+Ràng buộc: UNIQUE `(subject_id, display_order)`.
 
 ## 5. Quan hệ giữa các bảng
 
@@ -400,6 +422,11 @@ Quy tắc khi import (kiểm tra **toàn bộ** file trước, có lỗi thì kh
 - Đề thi thử chia phần (D-055, không bắt buộc): `subject.exam = { "timeLimitMinutes": 60, "sections": [{ "category": "khai-niem", "title": "Khái niệm cơ bản", "questionCount": 20 }, …] }`. Loại câu không trùng giữa các phần; mỗi loại phải có ít nhất 1 câu `PUBLISHED`. Không có `exam`: đề cả môn 40 câu / 45 phút, rút ngẫu nhiên.
 - Câu có thể ghi `"category"` (chữ thường, số, gạch ngang; tối đa 50 ký tự) để thuộc một phần của đề.
 - Phương án là hình ghi thêm `"image": { "contentType": "image/png", "data": "<base64>" }` (tối đa 1 MB); `content` là mô tả hình.
+- D-059 (đều không bắt buộc):
+  - `type` của câu: `SINGLE_CHOICE`, `MULTIPLE_CHOICE` (≥ 2 phương án, câu `PUBLISHED` ≥ 1 phương án đúng), `TEXT_INPUT` (`answers` là các cách viết được chấp nhận, ≥ 1 dòng, mọi dòng `"correct": true`, mỗi dòng ≤ 500 ký tự).
+  - `hint` của câu (≤ 1000 ký tự).
+  - `theory` của bài: `[{ "type": "heading", "text": "…" }, { "type": "paragraph", "text": "… `lệnh` … **đậm** …" }, { "type": "list", "items": ["…"], "ordered": false }, { "type": "table", "headers": ["…"], "rows": [["…"]] }, { "type": "code", "code": "…", "caption": "…", "language": "python" }, { "type": "note", "tone": "info|tip|warning", "title": "…", "text": "…" }]`. Bảng: mọi dòng đủ số cột.
+  - `reference` ở gốc file: `[{ "title": "Nhóm", "entries": [{ "term": "nmap -sV", "description": "…", "example": "…" }] }]`; mục không trùng trong một nhóm.
 - `source.file` và `source.label` bắt buộc và không trùng trong một môn: đây là khoá để import lại khớp câu cũ với câu mới.
 - Slug đã có trong database: dừng, trừ khi chạy với `--replace` để **cập nhật** môn đó (Phase 5, an toàn với bài làm đã có):
   - Bài khớp theo `displayOrder`; câu khớp theo nguồn. Câu khớp được thì sửa tại chỗ, giữ id câu và id phương án (số phương án đổi thì ghi lại phương án, trừ khi câu đã có người làm: báo lỗi).
@@ -412,8 +439,6 @@ Quy tắc khi import (kiểm tra **toàn bộ** file trước, có lỗi thì kh
 
 | Nhu cầu | Cách mở rộng (không phá schema hiện tại) |
 |---|---|
-| Câu nhiều đáp án đúng (`MULTIPLE_CHOICE`) | Thêm bảng `user_answer_choices (user_answer_id, answer_id)` |
-| Câu điền khuyết (`FILL_IN_BLANK`) | Dùng `answers` làm danh sách đáp án chấp nhận; thêm cột `user_answers.text_answer` |
 | Đề cố định (mọi người cùng bộ câu) | Thêm bảng `quiz_questions (quiz_id, question_id, question_order)` |
 | Ảnh trong đề câu hỏi | Đã có bảng `media` (ảnh của phương án, D-055); thêm cột `questions.media_id` khi cần |
 | Thẻ / độ khó | Thêm `tags`, `question_tags` hoặc cột `difficulty` |
