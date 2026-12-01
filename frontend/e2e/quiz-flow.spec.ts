@@ -20,14 +20,17 @@ test('luyện tập: chọn đáp án, kiểm tra, biết ngay đúng hay sai, r
   await page.getByRole('button', { name: /^Luyện tập / }).first().click()
 
   await expect(page.getByRole('heading', { name: /^Câu 1\// })).toBeVisible()
-  await page.getByRole('radio').first().check()
+  // Câu 1 rút ngẫu nhiên, có thể là câu một đáp án (ô tròn) hoặc nhiều đáp án (ô vuông, môn có câu MULTIPLE_CHOICE).
+  const main = page.getByRole('main')
+  const firstOption = main.getByRole('radio').or(main.getByRole('checkbox')).first()
+  await firstOption.check()
   if (isMobile) {
     await page.getByRole('button', { name: 'Kiểm tra' }).click()
   } else {
     await page.keyboard.press('Enter') // phím tắt thay cho bấm "Kiểm tra"
   }
   await expect(page.getByRole('status')).toContainText(/Chính xác|Chưa đúng/)
-  await expect(page.getByRole('radio').first()).toBeDisabled()
+  await expect(firstOption).toBeDisabled()
 
   if (isMobile) {
     await page.getByRole('button', { name: 'Câu sau →' }).click()
@@ -94,4 +97,25 @@ test('mở môn không tồn tại thì báo không tìm thấy', async ({ page 
 
   await expect(page.getByRole('heading', { name: 'Không tìm thấy môn học' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Về trang chủ' })).toBeVisible()
+})
+
+test.describe('giao diện tối (D-064)', () => {
+  test.use({ colorScheme: 'dark' })
+
+  test('máy đang tối thì trang tối ngay khi mở; chọn "Sáng" thì giữ sau khi tải lại', async ({ page }) => {
+    // Kiểm tra cả đoạn script trong index.html: giao diện phải đặt xong trước khi React chạy, nên không nháy nền trắng.
+    await page.goto('/', { waitUntil: 'commit' })
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+    const themeSelect = page.getByRole('combobox', { name: 'Giao diện' })
+    await expect(themeSelect).toHaveValue('system')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 17, 32)')
+
+    await themeSelect.selectOption('light')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.getByRole('combobox', { name: 'Giao diện' })).toHaveValue('light')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 245, 249)')
+  })
 })
