@@ -57,6 +57,7 @@ flowchart TD
 | Chế độ học | Trang `StudyPage` (D-044): cả bài trên một trang, đáp án đúng tô xanh, không chọn / không chấm; API riêng `/subjects/{slug}/chapters/{id}/study` |
 | Câu tự soạn | `AuthoredBadge`: nhãn "Câu tự soạn" cạnh "Câu N/M" khi API trả `authored = true` (câu không có trong tài liệu nguồn, D-053) |
 | Đề chia phần | Thẻ thi thử liệt kê các phần (`sections`); khi làm bài, tên phần (`sectionTitle`) hiện cạnh "Câu N/M" (D-055) |
+| Chế độ tối | Ô "Giao diện" trên thanh trên: Theo máy / Sáng / Tối (`services/themeStore.ts`, lưu trên trình duyệt). Chỉ đổi giá trị token màu trong `:root[data-theme='dark']`; script trong `index.html` đặt giao diện trước khi trang hiện (D-064) |
 | Phương án là hình | Phương án có `imageUrl` (biểu đồ Matplotlib) hiện thành hình, alt là nội dung phương án; điện thoại 1 cột, từ `sm` 2 cột; `ImageZoom` phóng to bằng `<dialog>`, nút nằm ngoài ô chọn nên không chọn nhầm (D-055) |
 | Lint | Oxlint, mặc định của template `create-vite` (D-023) |
 | Thiết kế | Hướng "bàn học yên tĩnh" (D-028). Token màu trong `src/index.css`, component dùng class ngữ nghĩa (`bg-primary`, `text-muted`…) |

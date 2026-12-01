@@ -5,7 +5,7 @@
 
 ## Tiến độ hiện tại
 
-> Cập nhật: 2026-10-25 (trên **máy 2**: Windows 11, xem [architecture.md §10](architecture.md#10-môi-trường-phát-triển)).
+> Cập nhật: 2026-12-01 (trên **máy 2**: Windows 11, xem [architecture.md §10](architecture.md#10-môi-trường-phát-triển)).
 > **Phase 6 đã xong và được duyệt** (2026-10-01), kèm phím tắt khi làm bài (Enter kiểm tra, ← → chuyển câu). Theo D-039, **làm Phase 10 (PWA / mobile) trước Phase 7–9**: kế hoạch đã duyệt cả 5 đề xuất (D-040, D-041); tiến độ ở mục "Tiến độ 10". **Phase 10 đã làm xong cả 4 bước, chờ chủ dự án duyệt** (2026-10-03). Sau khi duyệt: quay lại Phase 7–9 theo D-039.
 > **2026-10-02:** thêm Bài 11 NumPy cho môn Python (D-042). Theo yêu cầu chủ dự án (D-043), Claude tự sửa các câu lỗi đề cho đúng (có ghi vết, người học thấy "Đã sửa so với tài liệu"). Xem mục Phase 4B.
 > **2026-10-09:** thêm 175 câu Claude tự soạn từ file tóm tắt môn (D-049), xếp vào 13 bài: môn Python 603 câu, kiểm chứng 603/603.
@@ -14,6 +14,7 @@
 > **2026-10-06 (theo yêu cầu chủ dự án):** chế độ **"Học"** (nút cạnh "Luyện tập", xem câu hỏi kèm đáp án đúng tô xanh) và bỏ vuốt chuyển câu (D-044); thêm Bài 12 Matplotlib, Bài 13 Pandas (D-045): môn Python 13 bài, 428 câu, cả 428 `PUBLISHED`; phương án câu điền khuyết bỏ ngoặc vuông bọc ngoài, nhiều chỗ trống thì đánh số (D-046). Đã đẩy lên GitHub theo yêu cầu.
 > **2026-11-27:** thêm môn **An toàn thông tin** (D-057): 406 câu tự soạn, 6 bài (Chương 1–4.2 và lệnh Kali/Linux trong lab), đề thi thử 40 câu / 45 phút chia theo chương; script chung `scripts/build_authored_import.py`. **Ẩn môn GDQP** (D-058). Chủ dự án muốn web học được nhiều hơn (kiểu W3Schools / Hyperskill): đã duyệt và làm cả 6 mục (D-059, D-060): trang lý thuyết từng bài, bảng tra cứu + thẻ ghi nhớ, tiến độ theo bài và ôn câu sai (localStorage), nút "Xem gợi ý", câu chọn nhiều đáp án (có trong đề thi thử), câu gõ câu trả lời. ATTT nay 491 câu (55 chọn nhiều, 30 gõ lệnh), lý thuyết 6 bài, 103 mục tra cứu. Migration `V6__learning_features.sql`.
 > **2026-11-28:** giao diện mới kiểu nền tảng học trực tuyến (D-062): thanh trên tối, trang chủ dạng danh mục, trang môn thành lộ trình học; chuỗi ngày học, mục tiêu hôm nay, câu hỏi của ngày (D-061); hình minh hoạ vẽ bằng CSS trong lý thuyết (D-063).
+> **2026-12-01:** chế độ tối (D-064): ô "Giao diện" trên thanh trên (Theo máy / Sáng / Tối), mặc định theo cài đặt của máy.
 
 ### Phase 1: ✅ xong, chủ dự án đã duyệt (2026-09-30)
 - **Frontend** (`frontend/`): `create-vite@9.2.1` template `react-ts`. React 19.3, TypeScript 6.0 (`strict`), Vite 8.3, Tailwind CSS 4.3, React Router 8.4, Vitest 5.0 + React Testing Library 16, Oxlint (D-023). Proxy `/api` → `http://localhost:8080`. Trang chủ hiển thị trạng thái backend/database. Kết quả: 7/7 test, lint sạch, build đạt.

@@ -16,7 +16,8 @@ paths:
 - React Router dùng ở chế độ SPA (library mode), không dùng framework mode/SSR.
 
 ## Giao diện
-- **Màu dùng token ngữ nghĩa** trong `src/index.css` (D-028): `bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-primary`, `text-danger`… Không dùng màu cụ thể của Tailwind (`bg-teal-700`, `text-slate-600`). Cần màu mới thì thêm token.
+- **Màu dùng token ngữ nghĩa** trong `src/index.css` (D-028): `bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-primary`, `text-danger`… Không dùng màu cụ thể của Tailwind (`bg-teal-700`, `text-slate-600`). Cần màu mới thì thêm token, kèm giá trị cho chế độ tối trong khối `:root[data-theme='dark']` (D-064).
+- Chế độ tối: không viết `text-white` / `bg-white` / `bg-black` trên nền đổi theo giao diện. Chữ trên nền `bg-primary` dùng `text-on-primary`; lớp phủ mờ dùng `bg-scrim/…`. Chỉ thanh trên (`bg-nav`, luôn tối) được dùng `text-white`.
 - Dùng lại component có sẵn trong `components/` (`Button`, `ButtonLink`, `Card`, `AsyncContent`, `LoadingState`, `ErrorState`, `EmptyState`) trước khi viết mới.
 - Phần trang tải dữ liệu: `const { state, reload } = useAsync(load)` rồi `<AsyncContent state={state} onRetry={reload}>{(data) => …}</AsyncContent>`. `AsyncContent` lo trạng thái đang tải / lỗi / giữ focus khi bấm "Thử lại"; `load` phải ổn định (hàm trong `services/` hoặc `useCallback`).
 - Chỉ hiện cho người dùng thông điệp của `ApiError` (tiếng Việt); lỗi khác hiện thông điệp chung.
