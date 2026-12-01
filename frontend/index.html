@@ -8,6 +8,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Quiz Study: học tập và luyện thi trắc nghiệm nhiều môn" />
     <title>Quiz Study</title>
+    <script>
+      // Đặt giao diện sáng / tối trước khi trang hiện, để mở trong chế độ tối không bị nháy nền trắng (D-064).
+      // Cùng quy tắc với src/services/themeStore.ts: lựa chọn đã lưu, không có thì theo cài đặt của máy.
+      ;(function () {
+        var saved = null
+        try {
+          saved = window.localStorage.getItem('quiz-study.theme')
+        } catch (error) {}
+        var systemDark = !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        var dark = saved === 'dark' || (saved !== 'light' && systemDark)
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

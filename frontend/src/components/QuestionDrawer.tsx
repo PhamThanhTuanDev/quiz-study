@@ -73,7 +73,7 @@ export default function QuestionDrawer({ questions, activeIndex, open, onOpenCha
       <div
         aria-hidden="true"
         onClick={close}
-        className={`fixed inset-0 z-40 bg-ink/20 transition-opacity duration-300 motion-reduce:transition-none ${
+        className={`fixed inset-0 z-40 bg-scrim/20 transition-opacity duration-300 motion-reduce:transition-none ${
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />

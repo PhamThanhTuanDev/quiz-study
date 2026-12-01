@@ -6,11 +6,12 @@ const BASE =
   'transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:text-base'
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white hover:not-disabled:bg-primary-hover',
+  primary: 'bg-primary text-on-primary hover:not-disabled:bg-primary-hover',
   secondary: 'border border-line-strong bg-surface text-ink hover:not-disabled:bg-canvas',
   ghost: 'text-primary hover:not-disabled:bg-primary-soft',
   // Nút nổi bật thứ hai, ví dụ "Luyện tập" cạnh tiêu đề bài.
-  dark: 'bg-ink text-white hover:not-disabled:bg-black',
+  // Nền đảo màu: sáng thì nền đen chữ trắng, tối thì nền sáng chữ tối (D-064).
+  dark: 'bg-ink text-surface hover:not-disabled:bg-ink-strong',
 }
 
 /** Class Tailwind cho nút, dùng chung cho `Button` (thẻ button) và `ButtonLink` (link điều hướng). */

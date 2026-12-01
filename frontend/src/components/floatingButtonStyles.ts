@@ -18,7 +18,7 @@ export const FLOATING_SLOT = {
  */
 export function floatingButtonClassName(slot: keyof typeof FLOATING_SLOT, scrolling: boolean, className?: string): string {
   return [
-    'fixed z-40 inline-flex size-12 items-center justify-center rounded-full bg-primary text-white shadow-md',
+    'fixed z-40 inline-flex size-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-md',
     'transition-[opacity,background-color,transform] duration-300 ease-out motion-reduce:transition-none',
     'hover:bg-primary-hover hover:opacity-100 focus-visible:opacity-100',
     FLOATING_SLOT[slot],

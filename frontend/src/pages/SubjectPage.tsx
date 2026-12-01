@@ -292,7 +292,7 @@ function ChapterStep({ subjectSlug, chapter, progress, practice, starter, isCurr
 function StepMarker({ finished, current }: { finished: boolean; current: boolean }) {
   if (finished) {
     return (
-      <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+      <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary">
         ✓
       </span>
     )

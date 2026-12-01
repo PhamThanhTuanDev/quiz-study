@@ -203,7 +203,7 @@ function StudyAnswerRow({ answer, letter }: { answer: StudyAnswer; letter: strin
     return (
       <li className={`relative flex flex-col gap-2 rounded-lg border p-3 ${tone}`}>
         <span className="flex min-h-11 items-center font-semibold">{letter}.</span>
-        <img src={answer.imageUrl} alt={answer.content} loading="lazy" className="h-auto w-full rounded-md border border-line" />
+        <img src={answer.imageUrl} alt={answer.content} loading="lazy" className="h-auto w-full rounded-md border border-line dark:brightness-90" />
         {answer.correct && <span className="sr-only"> (đáp án đúng)</span>}
         <ImageZoom src={answer.imageUrl} alt={answer.content} label={`phương án ${letter}`} className="absolute top-3 right-3" />
       </li>

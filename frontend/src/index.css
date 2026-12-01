@@ -1,9 +1,12 @@
 @import 'tailwindcss';
 
+/* `dark:` theo giao diện đang dùng (D-064: thuộc tính data-theme trên <html>), không theo cài đặt máy. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * Token thiết kế (D-028): hướng "bàn học yên tĩnh".
  * Component dùng tên ngữ nghĩa (bg-primary, text-muted, border-line…), không dùng màu cụ thể,
- * để đổi màu hoặc thêm chế độ tối sau này chỉ cần sửa ở đây.
+ * để đổi màu chỉ cần sửa ở đây. Chế độ tối (D-064): mỗi token có giá trị tối ở khối [data-theme='dark'] cuối file.
  * Font: giữ font hệ thống mặc định của Tailwind (Segoe UI / Roboto / San Francisco), hiển thị
  * tiếng Việt tốt và không phải tải thêm.
  */
@@ -24,6 +27,11 @@
   --color-primary: #3b34c4; /* xanh tím than, tương phản ≈ 8:1 với chữ trắng */
   --color-primary-hover: #2e28a0;
   --color-primary-soft: #eef0ff; /* nền mục đang chọn */
+  --color-on-primary: #ffffff; /* chữ, biểu tượng trên nền primary: dùng thay text-white */
+
+  /* Nền đảo màu (nút "dark", chú thích nhỏ) và lớp phủ mờ phía sau hộp / ngăn kéo */
+  --color-ink-strong: #000000; /* nút nền ink khi rê chuột */
+  --color-scrim: #131629;
 
   /* Thanh điều hướng tối và dải "hôm nay" bên dưới */
   --color-nav: #0d0f1d;
@@ -58,6 +66,37 @@
 }
 
 @layer base {
+  /* Chế độ tối (D-064): tông xanh tím than đậm, chữ không trắng hẳn để đỡ chói khi học buổi tối.
+     Tương phản chữ đã đo theo WCAG: ink ≈ 14:1, muted ≈ 7.5:1, primary ≈ 6.6:1 trên thẻ; chữ on-primary trên
+     primary ≈ 7.4:1; success / danger / warning ≥ 6:1 trên nền nhạt của chính nó. Khung code giữ nguyên (đã tối). */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-canvas: #0f1120;
+    --color-surface: #181b2e;
+    --color-line: #2a2e47;
+    --color-line-strong: #3d4263;
+    --color-ink: #e7e9f4;
+    --color-muted: #a6acc8;
+    --color-primary: #9b96ff;
+    --color-primary-hover: #b4b0ff;
+    --color-primary-soft: #25254f;
+    --color-on-primary: #0d0f1d;
+    --color-ink-strong: #ffffff;
+    --color-scrim: #000000;
+    --color-nav: #08091a;
+    --color-nav-raised: #141729;
+    --color-success: #4ade80;
+    --color-success-soft: #10291b;
+    --color-danger: #f87171;
+    --color-danger-soft: #2e1518;
+    --color-warning: #fbbf24;
+    --color-warning-soft: #2c210b;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
   body {
     @apply bg-canvas text-ink antialiased;
   }

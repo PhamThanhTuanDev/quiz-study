@@ -99,7 +99,7 @@ function ReferenceContent({ reference }: { reference: SubjectReference }) {
             aria-pressed={view === value}
             onClick={() => setView(value)}
             className={`min-h-10 rounded-md px-4 text-sm font-medium ${
-              view === value ? 'bg-primary text-white' : 'text-muted hover:text-ink'
+              view === value ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink'
             }`}
           >
             {label}

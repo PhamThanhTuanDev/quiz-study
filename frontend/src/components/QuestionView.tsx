@@ -302,7 +302,7 @@ function AnswerChoice({ name, multiple, answer, letter, checked, disabled, feedb
             {radio('')}
             <span className="font-semibold">{letter}.</span>
           </span>
-          <img src={answer.imageUrl} alt={answer.content} loading="lazy" className="h-auto w-full rounded-md border border-line" />
+          <img src={answer.imageUrl} alt={answer.content} loading="lazy" className="h-auto w-full rounded-md border border-line dark:brightness-90" />
           {verdict}
         </label>
         <ImageZoom src={answer.imageUrl} alt={answer.content} label={`phương án ${letter}`} className="absolute top-3 right-3" />

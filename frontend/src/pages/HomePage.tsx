@@ -126,7 +126,7 @@ function SubjectCard({ subject, progress, started, current }: SubjectCardProps) 
       }`}
     >
       {current && (
-        <span className="absolute -top-3 right-5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-white">
+        <span className="absolute -top-3 right-5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-on-primary">
           Đang học
         </span>
       )}

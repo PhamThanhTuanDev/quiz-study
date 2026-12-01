@@ -3,6 +3,7 @@ import BackToTop from '../components/BackToTop'
 import OfflineBanner from '../components/OfflineBanner'
 import { useDaily } from '../services/dailyStore'
 import { navItems } from './navigation'
+import ThemeToggle from './ThemeToggle'
 import TodayBar from './TodayBar'
 
 const MAIN_CONTENT_ID = 'main-content'
@@ -48,6 +49,8 @@ export default function MainLayout() {
               ))}
             </ul>
           </nav>
+
+          <ThemeToggle />
         </div>
       </header>
       <TodayBar daily={daily} />

@@ -10,7 +10,7 @@ export default function LetterBadge({ letter }: LetterBadgeProps) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-base font-bold text-white"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-base font-bold text-on-primary"
     >
       {letter}
     </span>

@@ -39,7 +39,7 @@ export default function ImageZoom({ src, alt, label, className = '' }: ImageZoom
         onClick={(event) => {
           if (event.target === event.currentTarget) close()
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] overflow-auto rounded-xl bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/60"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[min(48rem,calc(100vw-2rem))] overflow-auto rounded-xl bg-surface p-0 text-ink shadow-xl backdrop:bg-scrim/60"
       >
         <div className="flex items-center justify-between border-b border-line py-1 pr-1 pl-4">
           <p id={titleId} className="font-semibold">
@@ -56,7 +56,7 @@ export default function ImageZoom({ src, alt, label, className = '' }: ImageZoom
             </svg>
           </button>
         </div>
-        <img src={src} alt={alt} className="block h-auto w-full" />
+        <img src={src} alt={alt} className="block h-auto w-full dark:brightness-90" />
       </dialog>
     </>
   )
